@@ -79,7 +79,11 @@ export default function HomePage() {
   return (
     <>
       <Schema structuredData={structuredData} />
-      <div dangerouslySetInnerHTML={{ __html: MARKUP }} />
+      {/* suppressHydrationWarning: /fresh/app.js changes this markup (the
+          motion button, the intro loader counter, aria attributes) before
+          React hydrates. React treats the markup as an opaque string, so it
+          warns about the difference but leaves the DOM as the script left it. */}
+      <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: MARKUP }} />
       {/* A real deferred script tag, not next/script: this page is static
           markup, so its behaviour should not wait on React hydrating, and the
           tag belongs in the server HTML where a failure is visible. */}

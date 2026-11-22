@@ -41,7 +41,10 @@ export async function ServicePage({ page, editorSchema }: { page: ServiceMarkup;
           hasType(page.schema, 'FAQPage') ? null : faqSchema(page.faqs),
         )}
       />
-      <div dangerouslySetInnerHTML={{ __html: page.html }} />
+      {/* suppressHydrationWarning: the page script changes this markup before
+          React hydrates, so React warns about the difference. The DOM is left
+          as the script made it. */}
+      <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: page.html }} />
     </>
   );
 }

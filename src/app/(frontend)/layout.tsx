@@ -1,6 +1,6 @@
 import React from 'react';
 import { Analytics } from '@vercel/analytics/next';
-import { GoogleTag, NoScripts } from './scripts';
+import { GoogleTag, GoogleTagDataLayer, NoScripts } from './scripts';
 
 // The site now runs two design systems side by side while the migration
 // proceeds: the home page carries the new one, every other page still carries
@@ -48,10 +48,17 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
 
   return (
     <html lang="en">
-      <GoogleTag />
-      <body>
+      <head>
+        <GoogleTagDataLayer />
+      </head>
+      {/* suppressHydrationWarning: the page scripts in /public (fresh/app.js
+          and friends) are deferred and run before React hydrates, and they add
+          state classes such as is-loading and replaying to <body>. React only
+          sees that as a mismatch; it leaves the classes in place. */}
+      <body suppressHydrationWarning>
         <NoScripts />
         {children}
+        <GoogleTag />
         <Analytics />
       </body>
     </html>

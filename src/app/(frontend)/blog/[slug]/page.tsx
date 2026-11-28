@@ -75,7 +75,7 @@ export default async function ArticlePage({ params }: ParamsProps) {
         )}
       />
       <Banner post={post} headings={headings} />
-      <div className="container grid grid-cols-1 pb-16 md:pb-24 min-[1280px]:grid-cols-[240px_minmax(0,780px)] min-[1280px]:justify-center min-[1280px]:gap-16">
+      <div className="container grid grid-cols-1 pb-16 md:pb-24 min-[1280px]:grid-cols-[288px_minmax(0,780px)] min-[1280px]:justify-center min-[1280px]:gap-16">
         <ReadingRail headings={headings} slug={post.slug}>
           <RailCta offer={offer} slug={post.slug} title={post.title} />
         </ReadingRail>

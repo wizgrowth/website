@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload';
 import { lexicalEditor } from '@payloadcms/richtext-lexical';
+import { allow, hideFromAdmin, publicRead } from '@/access/permissions';
 import { revalidatePaths } from '@/lib/revalidate';
 
 // One document per service page, rendered at /services/<slug>/.
@@ -9,11 +10,15 @@ export const ServicePages: CollectionConfig = {
   slug: 'servicePages',
   labels: { singular: 'Service Page', plural: 'Service Pages' },
   admin: {
+    hidden: hideFromAdmin('servicePages'),
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug', 'order'],
   },
   access: {
-    read: () => true,
+    read: publicRead('servicePages'),
+    create: allow('servicePages', 'create'),
+    update: allow('servicePages', 'update'),
+    delete: allow('servicePages', 'delete'),
   },
   defaultSort: 'order',
   fields: [

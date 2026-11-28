@@ -62,23 +62,25 @@ export const getPosts = cache(async (): Promise<BlogSummary[]> => {
 });
 
 /** The most recent articles other than one, for related links when the editor chose none. */
-export const getRecentPosts = cache(async (excludeId: number, limit = 2): Promise<BlogSummary[]> => {
-  try {
-    const payload = await getPayload({ config });
-    const result = await payload.find({
-      collection: 'blogInner',
-      where: { id: { not_equals: excludeId } },
-      limit,
-      depth: 1,
-      sort: '-createdAt',
-      select: SUMMARY_SELECT,
-    });
-    return (result.docs as BlogSummary[]).filter((d) => Boolean(d.slug?.trim()));
-  } catch (err) {
-    schemaBehind(err);
-    return [];
-  }
-});
+export const getRecentPosts = cache(
+  async (excludeId: number, limit = 2): Promise<BlogSummary[]> => {
+    try {
+      const payload = await getPayload({ config });
+      const result = await payload.find({
+        collection: 'blogInner',
+        where: { id: { not_equals: excludeId } },
+        limit,
+        depth: 1,
+        sort: '-createdAt',
+        select: SUMMARY_SELECT,
+      });
+      return (result.docs as BlogSummary[]).filter((d) => Boolean(d.slug?.trim()));
+    } catch (err) {
+      schemaBehind(err);
+      return [];
+    }
+  },
+);
 
 export const getPost = cache(async (slug: string): Promise<BlogInner | undefined> => {
   try {
@@ -194,7 +196,8 @@ export function topicCounts(posts: BlogSummary[]) {
   }
   const order = new Map(CATEGORY_ORDER.map((c, i) => [c.value, i]));
   return [...counts.values()].sort(
-    (a, b) => (order.get(a.value) ?? 99) - (order.get(b.value) ?? 99) || a.label.localeCompare(b.label),
+    (a, b) =>
+      (order.get(a.value) ?? 99) - (order.get(b.value) ?? 99) || a.label.localeCompare(b.label),
   );
 }
 

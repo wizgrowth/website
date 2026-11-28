@@ -1,10 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0F5C42"/>
-      <stop offset="1" stop-color="#1F7355"/>
-    </linearGradient>
-  </defs>
-  <circle cx="32" cy="32" r="32" fill="url(#g)"/>
-  <text x="32" y="43" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="34" font-weight="700" fill="#F2EAD8" letter-spacing="-1">W</text>
+  <rect width="64" height="64" rx="14" fill="#cc785c"/>
+  <path transform="translate(7.702 46.581) scale(0.0331 -0.0331)" d="M1256 792 1122 830V881H1458V830L1348 793L1095 -20H1023L725 718L769 719L470 -20H398L138 782L9 830V881H434V830L299 787L500 158H457L754 901H814L1113 163H1073Z" fill="#181715"/>
+  <circle cx="51.394" cy="43.436" r="3.806" fill="#181715"/>
 </svg>

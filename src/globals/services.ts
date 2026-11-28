@@ -1,11 +1,13 @@
 import type { GlobalConfig } from 'payload';
+import { allow, hideFromAdmin, publicRead } from '@/access/permissions';
 import { revalidateHook } from '@/lib/revalidate';
 
 export const Services: GlobalConfig = {
   slug: 'services',
+  admin: { hidden: hideFromAdmin('services') },
   access: {
-    read: () => true,
-    update: () => true,
+    read: publicRead('services'),
+    update: allow('services', 'update'),
   },
   fields: [
     {

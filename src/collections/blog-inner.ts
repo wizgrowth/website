@@ -1,12 +1,17 @@
 import type { CollectionConfig } from 'payload';
 import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical';
 import { articleBlocks } from './blocks/article-blocks';
+import { allow, hideFromAdmin, publicRead } from '@/access/permissions';
 import { revalidatePaths } from '@/lib/revalidate';
 
 export const BlogInner: CollectionConfig = {
   slug: 'blogInner',
+  admin: { hidden: hideFromAdmin('blogInner') },
   access: {
-    read: () => true,
+    read: publicRead('blogInner'),
+    create: allow('blogInner', 'create'),
+    update: allow('blogInner', 'update'),
+    delete: allow('blogInner', 'delete'),
   },
   // What another document gets when it relates to an article (e.g. an
   // article's relatedPosts): the card fields, never the body. See

@@ -1,0 +1,317 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// Creates five sample blog articles (collection `blogInner`) with every field filled, and five placeholder cover
+// images (collection `media`). All text is placeholder (lorem ipsum body). Safe by construction:
+//   - it refuses to write unless the database host is local;
+//   - it needs ISLOCALHOST=true so uploads go to ./media on disk, never to S3;
+//   - it needs the revalidation settings blanked, so no request is sent to any site.
+// Run (from the repo root):
+//   ISLOCALHOST=true NEXT_PUBLIC_SITE_DOMAIN= REVALIDATION_SECRET= npm run payload -- run seed-blog.ts
+import fs from 'node:fs';
+import path from 'node:path';
+import sharp from 'sharp';
+import { getPayload } from 'payload';
+import config from './src/payload.config';
+
+const OUT = process.env.SEED_IMAGE_DIR || path.resolve('.seed-images');
+
+// ---- lorem ipsum, deterministic ------------------------------------------------------------------------------
+const WORDS =
+  'lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat duis aute irure in reprehenderit voluptate velit esse cillum fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt culpa qui officia deserunt mollit anim id est laborum'.split(
+    ' ',
+  );
+let seed = 2026;
+const rand = () => {
+  seed = (seed * 1664525 + 1013904223) >>> 0;
+  return seed / 4294967296;
+};
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const sentence = (min = 8, max = 16) => {
+  const n = min + Math.floor(rand() * (max - min + 1));
+  return cap(Array.from({ length: n }, () => WORDS[Math.floor(rand() * WORDS.length)]).join(' ')) + '.';
+};
+const sentences = (n: number) => Array.from({ length: n }, () => sentence()).join(' ');
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+
+// ---- Lexical rich text ---------------------------------------------------------------------------------------
+const txt = (text: string, format = 0) => ({ type: 'text', text, format, detail: 0, mode: 'normal', style: '', version: 1 });
+const para = (...children: any[]) => ({ type: 'paragraph', children, direction: 'ltr', format: '', indent: 0, version: 1, textFormat: 0 });
+const h = (tag: string, text: string) => ({ type: 'heading', tag, children: [txt(text)], direction: 'ltr', format: '', indent: 0, version: 1 });
+const link = (url: string, text: string) => ({
+  type: 'link',
+  fields: { url, linkType: 'custom', newTab: false },
+  children: [txt(text)],
+  direction: 'ltr',
+  format: '',
+  indent: 0,
+  version: 3,
+});
+const list = (kind: 'bullet' | 'number', items: string[]) => ({
+  type: 'list',
+  listType: kind,
+  tag: kind === 'bullet' ? 'ul' : 'ol',
+  start: 1,
+  direction: 'ltr',
+  format: '',
+  indent: 0,
+  version: 1,
+  children: items.map((t, i) => ({ type: 'listitem', value: i + 1, children: [txt(t)], direction: 'ltr', format: '', indent: 0, version: 1 })),
+});
+const quote = (text: string) => ({ type: 'quote', children: [txt(text)], direction: 'ltr', format: '', indent: 0, version: 1 });
+const block = (fields: any) => ({ type: 'block', fields: { id: Math.random().toString(36).slice(2, 12), blockName: '', ...fields }, format: '', version: 2 });
+
+function body(headings: [string, string, string], stat: { figure: string; caption: string }, ctaLabel: string) {
+  return {
+    root: {
+      type: 'root',
+      direction: 'ltr',
+      format: '',
+      indent: 0,
+      version: 1,
+      children: [
+        para(txt(sentence() + ' '), txt(sentence(4, 7), 1), txt(' '), link('https://example.com/lorem', 'ipsum dolor'), txt(' ' + sentences(2))),
+        h('h2', headings[0]),
+        para(txt(sentences(3))),
+        list('bullet', [sentence(6, 12), sentence(6, 12), sentence(6, 12)]),
+        block({ blockType: 'statCard', figure: stat.figure, body: stat.caption, source: 'Lorem ipsum research, 2026' }),
+        h('h2', headings[1]),
+        para(txt(sentences(2) + ' '), txt(sentence(3, 6), 2), txt(' ' + sentence())),
+        h('h3', 'Dolor sit amet, consectetur'),
+        list('number', [sentence(5, 10), sentence(5, 10), sentence(5, 10)]),
+        quote(sentence(10, 16)),
+        block({ blockType: 'pullQuote', quote: sentence(8, 14), attribution: 'Lorem Ipsum' }),
+        h('h2', headings[2]),
+        para(txt(sentences(3))),
+        block({ blockType: 'inlineCta', label: ctaLabel, whatsappLabel: 'WhatsApp us', secondaryLabel: 'Book a free growth call', secondaryHref: '/contact/' }),
+        para(txt(sentences(2))),
+      ],
+    },
+  };
+}
+
+// ---- the five articles ---------------------------------------------------------------------------------------
+type Post = {
+  title: string;
+  dek: string;
+  crumb: string;
+  category: string[];
+  readingTime: string;
+  daysAgo: number;
+  headings: [string, string, string];
+  stat: { figure: string; caption: string };
+  cta: string;
+  keywords: string;
+  image: { bg: string; fg: string; accent: string };
+};
+
+const POSTS: Post[] = [
+  {
+    title: 'A Practical SEO Checklist for Local Businesses in Kochi',
+    dek: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, then ut enim ad minim veniam.',
+    crumb: 'Local SEO checklist',
+    category: ['seo-content', 'local-business'],
+    readingTime: '7 min read',
+    daysAgo: 1,
+    headings: ['Start with the basics', 'Make the listing earn the click', 'Measure what you can act on'],
+    stat: { figure: '42%', caption: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.' },
+    cta: 'Want this checklist run for your business?',
+    keywords: 'local seo, kochi, google business profile, local business marketing',
+    image: { bg: '#f5f0e8', fg: '#141413', accent: '#cc785c' },
+  },
+  {
+    title: 'Write the Answer First: A Short Guide to Answer-Led Content',
+    dek: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit.',
+    crumb: 'Answer-led content',
+    category: ['seo-content', 'ai'],
+    readingTime: '5 min read',
+    daysAgo: 4,
+    headings: ['The question comes first', 'Then earn the depth', 'Edit like a sceptic'],
+    stat: { figure: '3x', caption: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.' },
+    cta: 'Have a topic but not the angle?',
+    keywords: 'answer-led content, seo content, content strategy, ai search',
+    image: { bg: '#181715', fg: '#faf9f5', accent: '#cc785c' },
+  },
+  {
+    title: 'How to Choose a Digital Marketing Course Without Wasting a Year',
+    dek: 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus.',
+    crumb: 'Choosing a course',
+    category: ['career', 'academy'],
+    readingTime: '8 min read',
+    daysAgo: 8,
+    headings: ['What a good syllabus looks like', 'Questions to ask the trainer', 'What you should leave with'],
+    stat: { figure: '12 weeks', caption: 'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.' },
+    cta: 'Not sure which course fits you?',
+    keywords: 'digital marketing course, career, freshers, marketing academy kochi',
+    image: { bg: '#efe9de', fg: '#3d3d3a', accent: '#a9583e' },
+  },
+  {
+    title: 'Five Metrics That Matter More Than Traffic',
+    dek: 'Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt.',
+    crumb: 'Metrics that matter',
+    category: ['general', 'business-owners'],
+    readingTime: '6 min read',
+    daysAgo: 13,
+    headings: ['Why traffic misleads', 'The five numbers to watch', 'Turning numbers into decisions'],
+    stat: { figure: '5', caption: 'Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit.' },
+    cta: 'Want a second opinion on your numbers?',
+    keywords: 'marketing metrics, analytics, business owners, conversion rate',
+    image: { bg: '#e8e0d2', fg: '#141413', accent: '#cc785c' },
+  },
+  {
+    title: 'AI Search Visibility Basics: Making Your Brand Easy to Cite',
+    dek: 'At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias.',
+    crumb: 'AI search basics',
+    category: ['ai', 'tools'],
+    readingTime: '6 min read',
+    daysAgo: 19,
+    headings: ['What AI search looks for', 'Evidence beats adjectives', 'A simple way to keep score'],
+    stat: { figure: '4', caption: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus.' },
+    cta: 'Curious where your brand stands in AI answers?',
+    keywords: 'ai search visibility, geo, aeo, brand citations, llm',
+    image: { bg: '#252320', fg: '#faf9f5', accent: '#cc785c' },
+  },
+];
+
+// ---- placeholder cover images (flat, in the site's colours) --------------------------------------------------
+async function makeImage(i: number, p: Post) {
+  const { bg, fg, accent } = p.image;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <rect width="1600" height="900" fill="${bg}"/>
+  <g fill="none" stroke="${fg}" stroke-opacity="0.22" stroke-width="2">
+    <circle cx="1120" cy="450" r="360"/><circle cx="1120" cy="450" r="260"/><circle cx="1120" cy="450" r="160"/>
+    <path d="M0 720 C 300 640 520 780 820 700"/>
+  </g>
+  <circle cx="1120" cy="450" r="64" fill="${accent}"/>
+  <rect x="120" y="220" width="560" height="22" rx="11" fill="${fg}" fill-opacity="0.85"/>
+  <rect x="120" y="270" width="420" height="22" rx="11" fill="${fg}" fill-opacity="0.45"/>
+  <rect x="120" y="360" width="360" height="12" rx="6" fill="${fg}" fill-opacity="0.2"/>
+  <rect x="120" y="390" width="300" height="12" rx="6" fill="${fg}" fill-opacity="0.2"/>
+  <rect x="120" y="420" width="330" height="12" rx="6" fill="${fg}" fill-opacity="0.2"/>
+</svg>`;
+  fs.mkdirSync(OUT, { recursive: true });
+  const file = path.join(OUT, `sample-cover-${i + 1}.png`);
+  await sharp(Buffer.from(svg)).png().toFile(file);
+  return file;
+}
+
+async function main() {
+  if (process.env.ISLOCALHOST !== 'true') throw new Error('Refusing to run: set ISLOCALHOST=true so uploads stay on local disk, not S3.');
+  if (process.env.NEXT_PUBLIC_SITE_DOMAIN || process.env.REVALIDATION_SECRET)
+    throw new Error('Refusing to run: blank NEXT_PUBLIC_SITE_DOMAIN and REVALIDATION_SECRET so no request is sent to any site.');
+
+  const payload = await getPayload({ config });
+
+  // Only ever write to a local database.
+  const conn = (payload.db as any).pool?.options?.connectionString as string | undefined;
+  const host = conn ? new URL(conn).hostname : '';
+  console.log('database host:', host || '(unknown)');
+  if (!['127.0.0.1', 'localhost', '::1', '[::1]', 'host.docker.internal'].includes(host)) {
+    throw new Error(`Refusing to write: the database host "${host}" is not local.`);
+  }
+
+  const users = await payload.find({ collection: 'users', limit: 1, depth: 0 });
+  const author = users.docs[0]?.id;
+  console.log('author user:', author ?? '(none: publishedBy/updatedBy left empty)');
+
+  const existing = await payload.find({ collection: 'blogInner', where: { slug: { like: 'sample-' } }, limit: 50, depth: 0 });
+  if (existing.docs.length) throw new Error(`Found ${existing.docs.length} existing sample posts; remove them first to avoid duplicates.`);
+
+  // 1. images
+  const mediaIds: (number | string)[] = [];
+  for (let i = 0; i < POSTS.length; i++) {
+    const file = await makeImage(i, POSTS[i]);
+    const media = await payload.create({ collection: 'media', data: { alt: `Placeholder cover for "${POSTS[i].title}"` }, filePath: file });
+    if (!String(media.url ?? '').startsWith('/api/media/')) throw new Error(`Unexpected media url ${media.url}: not local storage?`);
+    mediaIds.push(media.id);
+    console.log('media', media.id, media.url);
+  }
+
+  // 2. articles
+  const ids: (number | string)[] = [];
+  for (let i = 0; i < POSTS.length; i++) {
+    const p = POSTS[i];
+    const slug = `sample-${slugify(p.title).slice(0, 60)}`;
+    const date = new Date(Date.UTC(2026, 10, 28 - p.daysAgo, 9, 0, 0)).toISOString();
+    const url = `https://www.wizgrowth.com/blog/${slug}/`;
+    const doc = await payload.create({
+      collection: 'blogInner',
+      data: {
+        slug,
+        title: p.title,
+        dek: p.dek,
+        crumb: p.crumb,
+        publishedDate: date,
+        featuredImage: mediaIds[i] as any,
+        category: p.category as any,
+        hideFromSitemap: false,
+        featured: i === 0,
+        ...(i === 0
+          ? {
+              featuredLabel: 'Featured · The Local SEO Playbook',
+              featuredStat: '42%',
+              featuredStatCaption: 'of local searches end in a call or visit · lorem ipsum sample data',
+            }
+          : {}),
+        readingTime: p.readingTime,
+        sideMenu: p.headings.map((title) => ({ titleId: slugify(title), title })),
+        tldr: [
+          { label: 'Lorem ipsum:', text: sentence(10, 16) },
+          { label: 'Dolor sit amet:', text: sentence(10, 16) },
+          { label: 'Consectetur:', text: sentence(10, 16) },
+          { label: 'Adipiscing elit:', text: sentence(10, 16) },
+        ],
+        content: body(p.headings, p.stat, p.cta) as any,
+        faqs: [
+          { question: 'Lorem ipsum dolor sit amet, consectetur?', answer: sentences(2) },
+          { question: 'Sed do eiusmod tempor incididunt ut labore?', answer: sentences(2) },
+          { question: 'Ut enim ad minim veniam, quis nostrud?', answer: sentences(3) },
+        ],
+        ...(author ? { publishedBy: author as any, updatedBy: author as any } : {}),
+        meta: {
+          title: p.title,
+          description: p.dek,
+          image: mediaIds[i] as any,
+          keywords: p.keywords,
+          metaRobots: 'index, follow',
+          schema: {
+            '@context': 'https://schema.org',
+            '@type': 'Article',
+            headline: p.title,
+            description: p.dek,
+            datePublished: date,
+            dateModified: date,
+            mainEntityOfPage: url,
+            author: { '@type': 'Organization', name: 'WizGrowth' },
+            publisher: { '@type': 'Organization', name: 'WizGrowth', url: 'https://www.wizgrowth.com/' },
+          },
+          canonicalUrl: url,
+          metaSocial: [
+            { platform: 'facebook', ogTitle: p.title, ogDescription: p.dek, ogImage: mediaIds[i] as any },
+            { platform: 'twitter', ogTitle: p.title, ogDescription: p.dek, ogImage: mediaIds[i] as any },
+          ],
+        },
+      } as any,
+    });
+    ids.push(doc.id);
+    console.log('post', doc.id, slug);
+  }
+
+  // 3. related articles: each links to the other four's next three
+  for (let i = 0; i < ids.length; i++) {
+    const related = [1, 2, 3].map((k) => ids[(i + k) % ids.length]);
+    await payload.update({ collection: 'blogInner', id: ids[i], data: { relatedPosts: related as any }, depth: 0 });
+  }
+  console.log('done: 5 articles, 5 images, related articles linked');
+  process.exit(0);
+}
+
+// `payload run` exits when the module's top level finishes, so the work is awaited here.
+try {
+  await main();
+} catch (err) {
+  console.error(err);
+  process.exit(1);
+}

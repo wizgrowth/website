@@ -1,0 +1,111 @@
+// Admin panel tweaks. Payload's own class names, scoped to one field so nothing else in the admin changes.
+//
+// The Permissions section on a user's profile (src/collections/Users.ts): one row per collection or page, the name on
+// the left and the ticks to its right. Payload stretches the ticks of each row to fill it, so a row of five and a row
+// of three put Read and Update in different places. Here every row shares the same five columns
+// (Create, Read, Update, Delete, Hide); a page with only Read, Update and Hide keeps those in their columns and leaves
+// Create and Delete empty, so the ticks line up down the whole list.
+
+#field-permissions {
+  // The list of rows is one bordered block.
+  > .group-field__wrap > .render-fields {
+    margin-top: calc(var(--base, 20px) * 0.75);
+    border: 1px solid var(--theme-elevation-100);
+    border-radius: var(--style-radius-m, 4px);
+    background: var(--theme-input-bg, var(--theme-bg));
+    gap: 0;
+  }
+
+  .group-field--within-group {
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--theme-elevation-100);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    // The group's own left rule and gutter are not wanted here.
+    &::before,
+    &.group-field--gutter::before {
+      display: none;
+    }
+    &.group-field--gutter {
+      padding-inline-start: 0;
+    }
+
+    // name | ticks
+    > .group-field__wrap {
+      display: grid;
+      grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+      align-items: center;
+      column-gap: calc(var(--base, 20px) * 1.5);
+      padding: calc(var(--base, 20px) * 0.75) calc(var(--base, 20px) * 1.25);
+    }
+
+    .group-field__header {
+      margin: 0;
+      padding: 0;
+    }
+
+    .group-field__title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    // The ticks: five equal columns, the tick and its word side by side.
+    .render-fields {
+      margin: 0;
+      gap: 0;
+    }
+
+    .row__fields {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 8rem));
+      justify-content: start;
+      gap: calc(var(--base, 20px) * 0.5) var(--base, 20px);
+      align-items: center;
+    }
+
+    .row__fields > .field-type {
+      flex: none !important;
+      margin: 0;
+      min-width: 0;
+    }
+
+    // Read, Update, Hide only: columns 2, 3 and 5, the same as in the rows with five ticks.
+    .row__fields:has(> :nth-child(3):last-child) {
+      > :nth-child(1) {
+        grid-column: 2;
+      }
+      > :nth-child(2) {
+        grid-column: 3;
+      }
+      > :nth-child(3) {
+        grid-column: 5;
+      }
+    }
+
+    .checkbox-input {
+      margin: 0;
+    }
+  }
+
+  // Narrow screens: the name sits above its ticks, which wrap.
+  @media (max-width: 900px) {
+    .group-field--within-group > .group-field__wrap {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: calc(var(--base, 20px) * 0.5);
+    }
+
+    .group-field--within-group .row__fields {
+      grid-template-columns: repeat(3, minmax(0, 8rem));
+    }
+
+    .group-field--within-group .row__fields:has(> :nth-child(3):last-child) > :nth-child(n) {
+      grid-column: auto;
+    }
+  }
+}

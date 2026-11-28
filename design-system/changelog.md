@@ -4,6 +4,25 @@ Newest first. One entry per change: **what**, **why**, **follow next time**. Add
 
 ---
 
+## 2026-11-28 (share image and logo on the new brand; "Marketing in 2027"; blog rail card fixed)
+
+**What**
+
+- **Share image** (`src/app/opengraph-image.png`, 2400 x 1260, what links to the site show on social and chat apps): the coral tile with the black serif "w." (the favicon, same geometry), the **WizGrowth** wordmark (the brand name, capital W and G) in Newsreader in cream, and the home page's own line "Great brands. Bigger futures." in muted cream, on the near-black `#181715`. It replaces the white card with green, orange, yellow and red blocks. Dark rather than cream so the coral tile stands out and the card does not vanish on a white feed. No pattern on it: each pattern kind belongs to one place on the site.
+- **Logo** (`public/logo.png`, 512 x 512, used as the Organization logo in the structured data): a full-bleed coral square with the black "w." 62% wide. Full-bleed (not a circle or a rounded tile) so it also works when a search engine crops it to a circle or shows it on white. It replaces the green circle with the sans "W".
+- Both are rendered from the same geometry as the favicon (a throw-away script in the scratchpad: the "w" outline plus one circle, and the share image from a small HTML page with the Newsreader font file embedded). There is no generator in the repo: to change them, redraw from `src/app/icon.svg` and keep the three in step. Social apps cache a share image hard, so old links can keep showing the old card for days; their debug tools (Facebook Sharing Debugger, LinkedIn Post Inspector) refresh it.
+- **"Marketing in 2026" is now "Marketing in 2027"**: week 1 of the foundation phase on the digital marketing course page (`academy/digital-marketing-course/constants/course.ts`). It was the only place that wording appears. The footer's "Copyright 2026" was left alone: that is the current year.
+- **Blog article, the card under the contents rail** ("Make it your next step"): its text and button ran past the right edge of the card and were clipped. The rail was 240px wide and the card's grid had an `auto` column, so the button (which never wraps) stretched the column wider than the card. Fixed in `blog/[slug]/components/sections/rail-cta.tsx`: the card is `grid-cols-1` (one `minmax(0, 1fr)` column) and the button is full width with the arrow at the right. Then the owner saw "Discuss my AI visibility" wrapping onto two lines, so **the rail is now 288px wide** (`blog/[slug]/page.tsx`: `grid-cols-[288px_minmax(0,780px)]`; 288 + 64 gap + 780 text = 1132, inside the 1152px container at 1280 and up): the longest offer label ("Discuss my local visibility") is a 235px button and the card's content is 240px, so every label sits on one line (measured for all seven). The button may still wrap if a longer label is ever added.
+- **The brand name is "WizGrowth" everywhere** (owner: "everywhere it should be WizGrowth"): the share image says "WizGrowth", and so do the header, the mobile menu and the footer, which all come from the one `Wordmark` component (`src/app/components/wordmark/wordmark.tsx`), previously the lowercase "wizgrowth" from the Claude-look redesign. It was the only lowercase brand text in the source (page copy, metadata, structured data and aria labels already said "WizGrowth"). **The footer's giant wordmark had to be resized:** the word is 4.64 times its font size wide with the capitals (4.17 lower case), so the old `23.6cqw` made it 110% of its box and the page scrolled sideways on phones and tablets; it is now `21.1cqw` (max 15.25rem) and fills 98% of the container at 320, 390, 768, 1024, 1440 and 1920px (measured, no overflow).
+
+**Follow next time**
+
+- **If the wordmark text or its font ever changes, re-measure the footer size** (`Wordmark` `xl`): the size is taken from the word's width, not from the viewport.
+- **A no-wrap button inside a narrow grid card needs a `grid-cols-1` card** (and `whitespace-normal` on the button as a safety net), as in the contact band, the CtaCard and this rail card; without it the button decides the card's width. Size the column from the longest label (measure the real buttons), do not guess.
+- The old share image and logo are still in the scratchpad only. The old brand is now gone from the favicon, the share image and the logo; `public/vismaya*.jpg` and `public/images/` were not touched.
+
+---
+
 ## 2026-11-28 (roles: admin, user and guest, with permissions ticked per person; and a hole in the globals)
 
 **What**
@@ -27,7 +46,7 @@ Newest first. One entry per change: **what**, **why**, **follow next time**. Add
 
 **Follow next time**
 
-- **Deploy the fix for the globals and the emails soon: the live site is open until then.** The pieces depend on each other (`src/access/`, the collections, the migration), so ship the roles change as a whole rather than cherry-picking files. After deploying, sign in and open a user once to check the ticks.
+- **Deployed the same day (PR #123, `d88103e`): the migrations ran on production and the live site no longer lets an anonymous visitor edit the globals or read staff emails (probed after the deploy).** Before that: The pieces depend on each other (`src/access/`, the collections, the migration), so ship the roles change as a whole rather than cherry-picking files. After deploying, sign in and open a user once to check the ticks.
 - The migration changes the production database on merge (see cms-access.md); it is additive and does not touch passwords or sessions.
 
 ---
@@ -87,7 +106,7 @@ Newest first. One entry per change: **what**, **why**, **follow next time**. Add
 **What**
 
 - The favicon was the old brand (a green circle with a sans "W"). It is now a rounded dark tile (`#181715`) with the cream **serif "w" taken from the site's own Newsreader** (the glyph outline, so it matches the wordmark) and a coral dot (`#cc785c`), the brand's one accent. Files in `src/app/`: `icon.svg`, `favicon.ico` (16, 32 and 48 px), and a new `apple-icon.png` (180 px, square, full-bleed: iOS rounds it). Next serves all three and writes their `<link>` tags.
-- Still on the old brand and not changed (the owner asked for the favicon only): `src/app/opengraph-image.png` (the share image: white with green, orange, yellow and red blocks) and `public/logo.png` (the old green "W" circle).
+- Still on the old brand at the time (changed later the same day: see the entry above): `src/app/opengraph-image.png` (the share image: white with green, orange, yellow and red blocks) and `public/logo.png` (the old green "W" circle).
 
 ---
 

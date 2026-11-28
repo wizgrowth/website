@@ -152,7 +152,7 @@ export const CHAPTERS = [
     weeks: [
       {
         code: 'W01',
-        title: 'Marketing in 2026',
+        title: 'Marketing in 2027',
         copy: 'Customer journey, funnel, ICP, positioning, Google, social and AI discovery. Build: practice business, positioning and ICP.',
       },
       {

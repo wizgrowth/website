@@ -1,29 +1,20 @@
-# Service page design hand-off
+# Service pages design hand-off
 
-Six service pages ship as approved static markup, the way the academy does.
-`generate.mjs` reads the HTML files here and writes:
+The approved static designs for the services pages. They are the **visual reference**, not the source of what ships: every page here has been rebuilt as React and Tailwind in `src/app/(frontend)/services/` (see `design-system/pages/services.md`), and nothing reads these HTML files at build time.
 
-- `src/app/(frontend)/services.css` — every page's stylesheet, each scoped
-  under its own `.svc-<id>` class so six sheets can share one document, plus
-  the site footer's rules lifted from fresh.css
-- `src/app/(frontend)/(services)/markup/*.ts` — each page's `<main>` with the
-  hand-off's header, footer and scripts removed (the layout supplies the site
-  header and footer; `public/services/app.js` carries the behaviour), plus the
-  page's title, description, structured data and FAQs
+Use them to prove a change did not alter a page: screenshot a section of the live page and of its design file at the same width and compare. The recipe is in `design-system/migration-playbook.md`.
 
-Run `node design/services/generate.mjs` after replacing a file. Do not edit
-the generated files by hand.
-
-| File | Live URL | CMS slug (SEO fields) |
+| File | Live URL | Built in |
 |---|---|---|
-| hub.html | /services/ | (the `services` global) |
-| seo.html | /services/seo/ | seo |
-| ai-search-visibility.html | /services/ai-search-visibility/ | ai-citations |
-| demand-generation.html | /services/demand-generation/ | performance-marketing |
-| content-marketing.html | /services/content-marketing/ | content-marketing |
-| social-media-marketing.html | /services/social-media-marketing/ | social-media-marketing |
-| web-development.html | /services/web-development/ | web-development |
-| marketing-consultation.html | /services/marketing-consultation/ | — (no CMS document; meta comes from the design) |
+| hub.html | /services/ | `(frontend)/services/` |
+| seo.html | /services/seo/ | `(frontend)/services/seo/` |
+| ai-search-visibility.html | /services/ai-search-visibility/ | `(frontend)/services/ai-search-visibility/` |
+| demand-generation.html | /services/demand-generation/ | `(frontend)/services/demand-generation/` |
+| content-marketing.html | /services/content-marketing/ | `(frontend)/services/content-marketing/` |
+| social-media-marketing.html | /services/social-media-marketing/ | `(frontend)/services/social-media-marketing/` |
+| web-development.html | /services/web-development/ | `(frontend)/services/web-development/` |
+| marketing-consultation.html | /services/marketing-consultation/ | `(frontend)/services/marketing-consultation/` |
 
-The analytics service was retired with this redesign: /services/analytics/
-redirects to the hub.
+The analytics service was retired with this redesign: /services/analytics/ redirects to the hub.
+
+The old generator (`generate.mjs`, which turned these files into HTML strings, one stylesheet and a script) has been removed along with the code it produced.

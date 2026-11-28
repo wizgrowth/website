@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* The Tailwind entry for the whole site (see design-system/).
+   The colours are the Claude design system (https://getdesign.md/claude/design-md), as HSL
+   triplets so Tailwind can apply opacity (`bg-primary/10`). The shadcn names (background,
+   foreground, primary, secondary, muted, accent, border, input, ring...) are the ones the shadcn
+   components in src/app/components/ui read; the Claude names (surface-*, hairline, body, on-dark...)
+   are for pages. One light theme only: the reference has no dark mode. */
+
+@layer base {
+  :root {
+    /* Canvas and text */
+    --canvas: 48 33.3% 97.1%; /* #faf9f5 */
+    --background: var(--canvas);
+    --foreground: 60 2.6% 7.6%; /* ink #141413 */
+    --body: 60 2.5% 23.3%; /* #3d3d3a */
+    --body-strong: 60 2.8% 14.1%; /* #252523 */
+    --muted-foreground: 45 3.8% 40.8%; /* muted #6c6a64 (5.3:1 on canvas) */
+    --faint: 45 5% 53.3%; /* #8e8b82, for captions and placeholders only */
+
+    /* Surfaces */
+    --surface-soft: 37 39.4% 93.5%; /* #f5f0e8 */
+    --surface-card: 39 34.7% 90.4%; /* #efe9de */
+    --surface-cream-strong: 38 32.4% 86.7%; /* #e8e0d2 */
+    --surface-dark: 40 6.7% 8.8%; /* #181715 */
+    --surface-dark-elevated: 36 7.2% 13.5%; /* #252320 */
+    --surface-dark-soft: 45 6.9% 11.4%; /* #1f1e1b */
+    --on-dark: 48 33.3% 97.1%; /* #faf9f5 */
+    --on-dark-soft: 42 5% 60.8%; /* #a09d96 */
+
+    /* Lines */
+    --hairline: 30 21.9% 87.5%; /* #e6dfd8 */
+    --hairline-soft: 35 23.1% 89.8%; /* #ebe6df */
+
+    /* The accent: coral, for primary buttons and full-bleed call-out bands only. */
+    --primary: 15 52.3% 58%; /* #cc785c */
+    --primary-foreground: 0 0% 100%;
+    --primary-active: 15 46.3% 45.3%; /* #a9583e (4.8:1 on canvas: also used for text links) */
+    --primary-disabled: 30 21.9% 87.5%; /* #e6dfd8 */
+
+    /* Status and accents */
+    --accent-teal: 168 39.1% 54.3%; /* #5db8a6 */
+    --accent-amber: 32 75.5% 63.1%; /* #e8a55a */
+    --success: 134 39.1% 54.3%; /* #5db872 */
+    --warning: 43 80.4% 46.1%; /* #d4a017 */
+    --destructive: 0 53.1% 52.4%; /* error #c64545 */
+    --destructive-foreground: 0 0% 100%;
+
+    /* shadcn semantic names, mapped to the system */
+    --card: var(--surface-card);
+    --card-foreground: var(--foreground);
+    --popover: var(--canvas);
+    --popover-foreground: var(--foreground);
+    --secondary: var(--surface-card);
+    --secondary-foreground: var(--foreground);
+    --muted: var(--surface-soft);
+    --accent: var(--surface-card);
+    --accent-foreground: var(--foreground);
+    --border: var(--hairline);
+    --input: var(--hairline);
+    --ring: var(--primary);
+    --radius: 0.5rem;
+
+    --chart-1: var(--primary);
+    --chart-2: var(--accent-teal);
+    --chart-3: var(--accent-amber);
+    --chart-4: var(--primary-active);
+    --chart-5: var(--muted-foreground);
+  }
+}

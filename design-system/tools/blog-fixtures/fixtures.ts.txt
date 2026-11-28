@@ -1,0 +1,76 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// TEST FIXTURES ONLY (scratch copies): stand-ins for CMS blog posts so the blog can be rendered locally.
+const txt = (text: string, format = 0) => ({ type: 'text', text, format, detail: 0, mode: 'normal', style: '', version: 1 });
+const para = (...children: any[]) => ({ type: 'paragraph', children, direction: 'ltr', format: '', indent: 0, version: 1, textFormat: 0 });
+const h = (tag: string, text: string) => ({ type: 'heading', tag, children: [txt(text)], direction: 'ltr', format: '', indent: 0, version: 1 });
+const link = (url: string, text: string) => ({ type: 'link', fields: { url, linkType: 'custom', newTab: false }, children: [txt(text)], direction: 'ltr', format: '', indent: 0, version: 3 });
+const list = (kind: 'bullet' | 'number', items: string[]) => ({
+  type: 'list', listType: kind, tag: kind === 'bullet' ? 'ul' : 'ol', start: 1, direction: 'ltr', format: '', indent: 0, version: 1,
+  children: items.map((t, i) => ({ type: 'listitem', value: i + 1, children: [txt(t)], direction: 'ltr', format: '', indent: 0, version: 1 })),
+});
+const quote = (text: string) => ({ type: 'quote', children: [txt(text)], direction: 'ltr', format: '', indent: 0, version: 1 });
+const block = (fields: any) => ({ type: 'block', fields: { id: Math.random().toString(36).slice(2), blockName: '', ...fields }, format: '', version: 2 });
+
+const BODY = {
+  root: {
+    type: 'root', direction: 'ltr', format: '', indent: 0, version: 1,
+    children: [
+      para(txt('Most salary posts quote a single number. Here is the range, the median and where the number comes from, so you can '), txt('check it yourself', 1), txt('. We looked at '), link('https://example.com/data', 'the listings'), txt(' for twelve months.')),
+      h('h2', 'What the data shows'),
+      para(txt('The median sits lower than the headline figure. That gap is the first thing to understand before you negotiate, because most offers anchor on the high end of a range that few people reach.')),
+      block({ blockType: 'statCard', figure: '₹22K', body: 'Median monthly salary, from 1,200+ listings.', source: 'WizGrowth analysis, 2026' }),
+      list('bullet', ['Freshers cluster between ₹15K and ₹25K.', 'Two to four years of experience moves the median to ₹35K.', 'Agency roles pay less than in-house at every level.']),
+      h('h2', 'How to read a job listing'),
+      para(txt('Start with the verbs. '), txt('Own', 1), txt(' means accountable, '), txt('support', 2), txt(' means somebody else decides. The responsibilities list tells you more than the title does.')),
+      h('h3', 'Red flags worth a second look'),
+      list('number', ['A salary range wider than 50%.', 'No named manager.', 'A test project with no brief.']),
+      quote('A number without a denominator is a slogan, not a fact.'),
+      block({ blockType: 'pullQuote', quote: 'Show the work, not the adjective.', attribution: 'Vismaya Babu' }),
+      h('h2', 'What to do next'),
+      para(txt('Write down the number you want, the number you would accept, and the one that makes you walk away. Then compare them with the table above and decide which conversation to have first.')),
+      block({ blockType: 'inlineCta', label: 'Want a second pair of eyes on your offer?', whatsappLabel: 'WhatsApp us', secondaryLabel: 'Book a call', secondaryHref: '/contact/' }),
+      para(txt('That is the whole method. Everything else is practice.')),
+    ],
+  },
+};
+
+const CATS = ['career', 'seo-content', 'business-owners', 'local-business', 'academy', 'tools', 'general', 'ai'];
+const TITLES = [
+  'What a marketing job really pays in Kochi', 'How search actually works, without the jargon', 'Why your website is invisible on Google',
+  'A local business guide to being found', 'Before you pay for any marketing course', 'The tools we use every week and why',
+  'Notes from a year of running the academy', 'Making your expertise easy for AI to cite', 'Salaries nobody tells you about in marketing',
+  'Write the answer first: a short guide to answer-first content', 'Is a freelance career safer than a job?', 'Five metrics that matter more than traffic',
+];
+
+const author = { id: 1, name: 'Vismaya Babu', designation: 'Founder, WizGrowth', description: 'Vismaya writes about the parts of the marketing career nobody warns you about, starting with the salaries.', profilePicture: null };
+
+function post(i: number): any {
+  const cat = CATS[i % CATS.length];
+  const date = new Date(Date.UTC(2026, 10, 24 - i, 9, 0, 0)).toISOString();
+  return {
+    id: i + 1,
+    slug: `fixture-article-${i + 1}`,
+    title: `${TITLES[i % TITLES.length]}${i >= TITLES.length ? ` (part ${Math.floor(i / TITLES.length) + 1})` : ''}`,
+    dek: 'A practical read with the numbers named, the sources shown and the next step spelled out, so you can act on it today without a meeting.',
+    category: [cat],
+    readingTime: `${5 + (i % 7)} min read`,
+    featured: i === 3,
+    featuredLabel: i === 3 ? 'THE EDITOR’S SPOTLIGHT' : null,
+    publishedDate: date,
+    createdAt: date,
+    updatedAt: i % 2 ? date : new Date(Date.UTC(2026, 10, 25, 9, 0, 0)).toISOString(),
+    featuredImage: null,
+    publishedBy: author,
+    crumb: i % 3 === 0 ? 'Salary report' : null,
+    tldr: [{ id: 'a', label: 'The median:', text: '₹22K a month, from 1,200+ listings.' }, { id: 'b', label: 'The range:', text: 'Wide, and wider than most posts admit.' }],
+    faqs: [
+      { id: 'q1', question: 'Where does the data come from?', answer: 'Public job listings, collected monthly and de-duplicated by employer and title.' },
+      { id: 'q2', question: 'Does the report include freelancers?', answer: 'No. Freelance rates vary too much to compare with salaries.' },
+    ],
+    content: BODY,
+    relatedPosts: [],
+    meta: null,
+  };
+}
+
+export const FIXTURE_POSTS: any[] = Array.from({ length: 27 }, (_, i) => post(i));

@@ -138,6 +138,7 @@ export type SupportedTimezones =
 export interface Config {
   auth: {
     users: UserAuthOperations;
+    'payload-mcp-api-keys': PayloadMcpApiKeyAuthOperations;
   };
   blocks: {};
   collections: {
@@ -146,6 +147,7 @@ export interface Config {
     demobooking: Demobooking;
     blogInner: BlogInner;
     servicePages: ServicePage;
+    'payload-mcp-api-keys': PayloadMcpApiKey;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -158,6 +160,7 @@ export interface Config {
     demobooking: DemobookingSelect<false> | DemobookingSelect<true>;
     blogInner: BlogInnerSelect<false> | BlogInnerSelect<true>;
     servicePages: ServicePagesSelect<false> | ServicePagesSelect<true>;
+    'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -185,13 +188,31 @@ export interface Config {
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User;
+  user: User | PayloadMcpApiKey;
   jobs: {
     tasks: unknown;
     workflows: unknown;
   };
 }
 export interface UserAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
+  };
+}
+export interface PayloadMcpApiKeyAuthOperations {
   forgotPassword: {
     email: string;
     password: string;
@@ -217,7 +238,65 @@ export interface User {
   id: number;
   name: string;
   profilePicture?: (number | null) | Media;
-  Role?: ('admin' | 'user') | null;
+  /**
+   * Admin: everything (the root user). User and Guest: only what is ticked in Permissions below.
+   */
+  Role?: ('admin' | 'user' | 'guest') | null;
+  permissions?: {
+    blogInner?: {
+      create?: boolean | null;
+      read?: boolean | null;
+      update?: boolean | null;
+      delete?: boolean | null;
+      hide?: boolean | null;
+    };
+    servicePages?: {
+      create?: boolean | null;
+      read?: boolean | null;
+      update?: boolean | null;
+      delete?: boolean | null;
+      hide?: boolean | null;
+    };
+    media?: {
+      create?: boolean | null;
+      read?: boolean | null;
+      update?: boolean | null;
+      delete?: boolean | null;
+      hide?: boolean | null;
+    };
+    demobooking?: {
+      create?: boolean | null;
+      read?: boolean | null;
+      update?: boolean | null;
+      delete?: boolean | null;
+      hide?: boolean | null;
+    };
+    homepage?: {
+      read?: boolean | null;
+      update?: boolean | null;
+      hide?: boolean | null;
+    };
+    contact?: {
+      read?: boolean | null;
+      update?: boolean | null;
+      hide?: boolean | null;
+    };
+    services?: {
+      read?: boolean | null;
+      update?: boolean | null;
+      hide?: boolean | null;
+    };
+    blogHome?: {
+      read?: boolean | null;
+      update?: boolean | null;
+      hide?: boolean | null;
+    };
+    academy?: {
+      read?: boolean | null;
+      update?: boolean | null;
+      hide?: boolean | null;
+    };
+  };
   designation?: string | null;
   description?: string | null;
   socialMedia?: {
@@ -474,6 +553,131 @@ export interface ServicePage {
   createdAt: string;
 }
 /**
+ * API keys control which collections, resources, tools, and prompts MCP clients can access
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys".
+ */
+export interface PayloadMcpApiKey {
+  id: number;
+  /**
+   * The user that the API key is associated with.
+   */
+  user: number | User;
+  /**
+   * A useful label for the API key.
+   */
+  label?: string | null;
+  /**
+   * The purpose of the API key.
+   */
+  description?: string | null;
+  blogInner?: {
+    /**
+     * Allow clients to find blogInner.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create blogInner.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update blogInner.
+     */
+    update?: boolean | null;
+  };
+  servicePages?: {
+    /**
+     * Allow clients to find servicePages.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update servicePages.
+     */
+    update?: boolean | null;
+  };
+  media?: {
+    /**
+     * Allow clients to find media.
+     */
+    find?: boolean | null;
+  };
+  demobooking?: {
+    /**
+     * Allow clients to find demobooking.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create demobooking.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update demobooking.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete demobooking.
+     */
+    delete?: boolean | null;
+  };
+  homepage?: {
+    /**
+     * Allow clients to find homepage global.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update homepage global.
+     */
+    update?: boolean | null;
+  };
+  contact?: {
+    /**
+     * Allow clients to find contact global.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update contact global.
+     */
+    update?: boolean | null;
+  };
+  services?: {
+    /**
+     * Allow clients to find services global.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update services global.
+     */
+    update?: boolean | null;
+  };
+  blogHome?: {
+    /**
+     * Allow clients to find blog-home global.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update blog-home global.
+     */
+    update?: boolean | null;
+  };
+  academy?: {
+    /**
+     * Allow clients to find academy global.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update academy global.
+     */
+    update?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  collection: 'payload-mcp-api-keys';
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -516,12 +720,21 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'servicePages';
         value: number | ServicePage;
+      } | null)
+    | ({
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
       } | null);
   globalSlug?: string | null;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'users';
+        value: number | User;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
+      };
   updatedAt: string;
   createdAt: string;
 }
@@ -531,10 +744,15 @@ export interface PayloadLockedDocument {
  */
 export interface PayloadPreference {
   id: number;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'users';
+        value: number | User;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
+      };
   key?: string | null;
   value?:
     | {
@@ -567,6 +785,81 @@ export interface UsersSelect<T extends boolean = true> {
   name?: T;
   profilePicture?: T;
   Role?: T;
+  permissions?:
+    | T
+    | {
+        blogInner?:
+          | T
+          | {
+              create?: T;
+              read?: T;
+              update?: T;
+              delete?: T;
+              hide?: T;
+            };
+        servicePages?:
+          | T
+          | {
+              create?: T;
+              read?: T;
+              update?: T;
+              delete?: T;
+              hide?: T;
+            };
+        media?:
+          | T
+          | {
+              create?: T;
+              read?: T;
+              update?: T;
+              delete?: T;
+              hide?: T;
+            };
+        demobooking?:
+          | T
+          | {
+              create?: T;
+              read?: T;
+              update?: T;
+              delete?: T;
+              hide?: T;
+            };
+        homepage?:
+          | T
+          | {
+              read?: T;
+              update?: T;
+              hide?: T;
+            };
+        contact?:
+          | T
+          | {
+              read?: T;
+              update?: T;
+              hide?: T;
+            };
+        services?:
+          | T
+          | {
+              read?: T;
+              update?: T;
+              hide?: T;
+            };
+        blogHome?:
+          | T
+          | {
+              read?: T;
+              update?: T;
+              hide?: T;
+            };
+        academy?:
+          | T
+          | {
+              read?: T;
+              update?: T;
+              hide?: T;
+            };
+      };
   designation?: T;
   description?: T;
   socialMedia?:
@@ -764,6 +1057,76 @@ export interface ServiceFaqsSelect<T extends boolean = true> {
   question?: T;
   answer?: T;
   id?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys_select".
+ */
+export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
+  user?: T;
+  label?: T;
+  description?: T;
+  blogInner?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  servicePages?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  media?:
+    | T
+    | {
+        find?: T;
+      };
+  demobooking?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  homepage?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  contact?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  services?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  blogHome?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  academy?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

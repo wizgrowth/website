@@ -1,0 +1,9 @@
+export { Hero } from './hero';
+export { Who } from './who';
+export { Plan } from './plan';
+export { Process } from './process';
+export { Included } from './included';
+export { Options } from './options';
+export { Why } from './why';
+export { Faq } from './faq';
+export { Closing } from './closing';

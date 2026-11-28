@@ -1,0 +1,9 @@
+export { Capabilities } from './capabilities';
+export { Closing } from './closing';
+export { Faq } from './faq';
+export { Hero } from './hero';
+export { Honesty } from './honesty';
+export { Journey } from './journey';
+export { Process } from './process';
+export { Scope } from './scope';
+export { Statement } from './statement';

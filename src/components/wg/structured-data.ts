@@ -159,13 +159,16 @@ export function linkEntities<T>(node: T): T {
   if (Array.isArray(node)) return node.map(linkEntities) as T;
   if (!node || typeof node !== 'object') return node;
   const o: Record<string, unknown> = { ...(node as Record<string, unknown>) };
-  for (const key of Object.keys(o)) if (key === '@graph' || !key.startsWith('@')) o[key] = linkEntities(o[key]);
+  for (const key of Object.keys(o))
+    if (key === '@graph' || !key.startsWith('@')) o[key] = linkEntities(o[key]);
   const name = typeof o.name === 'string' ? o.name : '';
   if (!o['@id']) {
     if (hasType(o, 'Person') && /vismaya\s+babu/i.test(name)) o['@id'] = PERSON_ID;
     else if (
       /wizgrowth/i.test(name) &&
-      ['Organization', 'EducationalOrganization', 'LocalBusiness', 'ProfessionalService'].some((t) => hasType(o, t))
+      ['Organization', 'EducationalOrganization', 'LocalBusiness', 'ProfessionalService'].some(
+        (t) => hasType(o, t),
+      )
     )
       o['@id'] = /academy/i.test(name) ? ACADEMY_ID : ORG_ID;
   }

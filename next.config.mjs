@@ -34,6 +34,10 @@ const nextConfig = {
       {
         pathname: '/images/**',
       },
+      // Photographs on the home page (public/home).
+      {
+        pathname: '/home/**',
+      },
     ],
   },
   trailingSlash: true,

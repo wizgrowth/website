@@ -6,7 +6,11 @@ const config = {
   content: ['./src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
-      // The Claude design system's page width: about 1200px, centred (see design-system/tokens.md).
+      // The values behind the tokens named in DESIGN.md (the root of the repo): every colour, text style,
+      // font, radius and animation here has a row there with its role. `node scripts/check-tokens.mjs`
+      // (part of `yarn verify`) fails when the two lists differ.
+      //
+      // The Claude design system's page width: about 1200px, centred.
       container: {
         center: true,
         padding: { DEFAULT: '1rem', md: '1.5rem' },
@@ -17,10 +21,6 @@ const config = {
           xl: '1200px',
           '2xl': '1200px',
         },
-      },
-      screens: {
-        xxs: '380px',
-        xs: '480px',
       },
       fontFamily: {
         // The Claude design system: a serif for display headings, a sans for everything else.
@@ -35,18 +35,6 @@ const config = {
           'sans-serif',
         ],
         serif: ['var(--ff-body)', 'Garamond', '"Times New Roman"', 'serif'],
-        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
-        display: ['var(--ff-display)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        ui: ['var(--ff-display)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        body: ['var(--ff-body)', 'ui-serif', 'Georgia', 'serif'],
-        blog: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
-        'blog-mono': [
-          'ui-monospace',
-          '"SFMono-Regular"',
-          'Consolas',
-          '"Liberation Mono"',
-          'monospace',
-        ],
       },
       fontSize: {
         // The Claude type scale (https://getdesign.md/claude/design-md). Display is the serif at weight 400,
@@ -69,59 +57,6 @@ const config = {
           '0.75rem',
           { lineHeight: '1.4', letterSpacing: '1.5px', fontWeight: '500' },
         ],
-        display: [
-          'clamp(2.75rem, 4.6vw + 0.75rem, 5rem)',
-          {
-            lineHeight: '1.02',
-            letterSpacing: '-0.035em',
-          },
-        ],
-        'display-s': [
-          'clamp(2.25rem, 3.2vw + 0.75rem, 3.5rem)',
-          {
-            lineHeight: '1.04',
-            letterSpacing: '-0.035em',
-          },
-        ],
-        section: [
-          'clamp(2rem, 2.6vw + 0.9rem, 3.25rem)',
-          {
-            lineHeight: '1.04',
-            letterSpacing: '-0.035em',
-          },
-        ],
-        title: [
-          'clamp(1.25rem, 0.6vw + 1rem, 1.5rem)',
-          {
-            lineHeight: '1.2',
-            letterSpacing: '-0.02em',
-          },
-        ],
-        lead: [
-          'clamp(1.125rem, 0.4vw + 1rem, 1.375rem)',
-          {
-            lineHeight: '1.5',
-          },
-        ],
-        figure: [
-          'clamp(3rem, 5vw + 1rem, 5.5rem)',
-          {
-            lineHeight: '1',
-            letterSpacing: '-0.04em',
-          },
-        ],
-      },
-      boxShadow: {
-        card: '0 1px 2px oklch(18% 0.005 95 / 0.06), 0 24px 48px -24px oklch(18% 0.005 95 / 0.28)',
-        float: '0 1px 2px oklch(18% 0.005 95 / 0.08), 0 40px 80px -32px oklch(18% 0.005 95 / 0.42)',
-      },
-      backgroundImage: {
-        'wash-lime':
-          'radial-gradient(80% 90% at 88% 12%, oklch(93.5% 0.085 126), transparent 70%), radial-gradient(70% 80% at 6% 100%, oklch(90.5% 0.035 72), transparent 66%)',
-        'wash-sand':
-          'radial-gradient(85% 85% at 92% 92%, oklch(90.5% 0.035 72), transparent 66%), radial-gradient(70% 70% at 4% 4%, oklch(95.5% 0.012 230), transparent 62%)',
-        'wash-mist':
-          'radial-gradient(80% 90% at 12% 10%, oklch(95.5% 0.012 230), transparent 68%), radial-gradient(70% 80% at 96% 100%, oklch(90.5% 0.035 72), transparent 66%)',
       },
       transitionTimingFunction: {
         expo: 'cubic-bezier(0.16, 1, 0.3, 1)',
@@ -153,24 +88,6 @@ const config = {
             transform: 'scaleX(1)',
           },
         },
-        settle: {
-          from: {
-            transform: 'scale(1.05)',
-          },
-          to: {
-            transform: 'scale(1)',
-          },
-        },
-        'drop-item': {
-          from: {
-            opacity: '0',
-            transform: 'translateY(0.5rem)',
-          },
-          to: {
-            opacity: '1',
-            transform: 'none',
-          },
-        },
         // For an accordion whose answers stay in the DOM (forceMount): animate the grid row between 0fr and 1fr,
         // so no measured pixel height is needed (Radix measures once at load, while the answer is collapsed).
         'accordion-rows-down': {
@@ -194,27 +111,15 @@ const config = {
         rise: 'rise 420ms cubic-bezier(0.16, 1, 0.3, 1) both',
         fade: 'fade 420ms cubic-bezier(0.16, 1, 0.3, 1) both',
         grow: 'grow 420ms cubic-bezier(0.16, 1, 0.3, 1) both',
-        settle: 'settle 4.5s cubic-bezier(0.16, 1, 0.3, 1) both',
-        'drop-item': 'drop-item 420ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards',
         // Constant speed (linear), 300ms, both ways: an item opening and another closing move together.
         'accordion-down': 'accordion-down 0.3s linear',
         'accordion-up': 'accordion-up 0.3s linear',
         'accordion-rows-down': 'accordion-rows-down 0.3s linear',
         'accordion-rows-up': 'accordion-rows-up 0.3s linear',
       },
-      spacing: {
-        30: '7.5rem',
-      },
       colors: {
-        paper: {
-          2: 'oklch(96.4% 0.007 90)',
-          3: 'oklch(93.6% 0.009 88)',
-          DEFAULT: 'oklch(98.4% 0.004 95)',
-        },
-        // `surface` keeps its old value as DEFAULT (the pages not yet on the Claude system use it);
-        // the rest are the Claude design system's surfaces.
+        // The Claude design system's surfaces.
         surface: {
-          DEFAULT: 'oklch(99.7% 0.002 95)',
           soft: 'hsl(var(--surface-soft))',
           card: 'hsl(var(--surface-card))',
           cream: 'hsl(var(--surface-cream-strong))',
@@ -232,31 +137,7 @@ const config = {
         amber: 'hsl(var(--accent-amber))',
         success: 'hsl(var(--success))',
         warning: 'hsl(var(--warning))',
-        ink: {
-          2: 'oklch(33% 0.006 95)',
-          DEFAULT: 'oklch(18% 0.005 95)',
-        },
-        subtle: 'oklch(47% 0.008 95)',
-        rule: {
-          DEFAULT: 'oklch(89% 0.006 95)',
-          strong: 'oklch(78% 0.008 95)',
-        },
-        lime: {
-          DEFAULT: 'oklch(91.6% 0.177 126)',
-          deep: 'oklch(45% 0.12 136)',
-        },
-        field: {
-          base: 'oklch(95.8% 0.012 95)',
-        },
-        fail: 'oklch(50% 0.17 27)',
-        'primary-100': '#f2f7f6',
-        'primary-200': '#E9F4F1',
-        'primary-300': '#365951',
-        'primary-400': '#0A6951',
-        'primary-500': '#182D27',
-        'primary-600': '#F8FAFA',
-        'primary-700': '#E6F4F1',
-        background: 'hsl(var(--background))',
+        background:'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {
           DEFAULT: 'hsl(var(--card))',
@@ -306,9 +187,6 @@ const config = {
         md: '8px',
         lg: '12px',
         xl: '16px',
-        control: '4px',
-        card: '10px',
-        media: '6px',
       },
     },
   },

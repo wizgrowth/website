@@ -36,25 +36,14 @@ const eslintConfig = [
     },
   },
 
-  // The Claude design system's type rules (design-system/claude-system.md). In the pages and shared
-  // chrome that are on the new look, text takes its size, weight, line-height and tracking from ONE
-  // token (text-display-*, text-title-*, text-body-*, text-caption*, text-nav-link), never from loose
-  // utilities. Loose ones are how text drifts off the scale. The ui/ folder is excluded: the shadcn
-  // components set their own (a button is 14/500/line 1). A logo, which is outside the scale, may
-  // disable the rule on its line with a reason.
+  // The type rules (DESIGN.md, "Type"). Every page and every shared component takes its text size,
+  // weight, line-height and tracking from ONE token (text-display-*, text-title-*, text-body-*,
+  // text-caption*, text-nav-link), never from loose utilities. Loose ones are how text drifts off the
+  // scale. A new page folder is covered the day it is created. Excluded: the ui/ folder (the shadcn
+  // primitives set their own: a button is 14/500/line 1) and the wordmark (a logo, outside the scale).
   {
-    files: [
-      'src/app/(frontend)/_homepage/**/*.{ts,tsx}',
-      'src/app/(frontend)/about/**/*.{ts,tsx}',
-      'src/app/(frontend)/contact/**/*.{ts,tsx}',
-      'src/app/(frontend)/work/**/*.{ts,tsx}',
-      'src/app/(frontend)/blog/**/*.{ts,tsx}',
-      'src/app/(frontend)/academy/**/*.{ts,tsx}',
-      'src/app/(frontend)/services/**/*.{ts,tsx}',
-      'src/app/(frontend)/not-found.tsx',
-      'src/app/components/{header,footer,enquiry,pattern,contact-band,band,faq-list,page-hero,form-dialog}/**/*.{ts,tsx}',
-      'src/app/components/breadcrumb/page-breadcrumb.tsx',
-    ],
+    files: ['src/app/(frontend)/**/*.{ts,tsx}', 'src/app/components/**/*.{ts,tsx}'],
+    ignores: ['src/app/components/ui/**', 'src/app/components/wordmark/**'],
     rules: {
       'no-restricted-syntax': [
         'error',

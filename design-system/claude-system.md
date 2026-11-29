@@ -173,7 +173,7 @@ shadcn's own semantic names (`bg-primary`, `bg-secondary`, `bg-muted`, `bg-accen
 
 ## Migration state (2026-11-28)
 
-**Done: everything.** Foundations (tokens, fonts, `ui/`), header, footer, the enquiry dialog, WhatsApp button, the home page, About, Contact, Work, the Blog, the Academy, Services (the hub and seven pages) and the 404 page. Nothing is on an old look any more. The old tokens (`chrome-*`, `svc-*`, the Arial and Courier fonts) were deleted with the services redesign ([tokens.md](tokens.md)). Shared page parts, extracted from the Academy at their second use: `src/app/components/{band,page-hero,faq-list,contact-band}`.
+**Done: everything.** Foundations (tokens, fonts, `ui/`), header, footer, the enquiry dialog, WhatsApp button, the home page, About, Contact, Work, the Blog, the Academy, Services (the hub and seven pages) and the 404 page. Nothing is on an old look any more. The old tokens (`chrome-*`, `svc-*`, the Arial and Courier fonts) were deleted with the services redesign, and the last old ones (`paper`, `ink`, `lime`...) on 2026-11-30. Shared page parts, extracted from the Academy at their second use: `src/app/components/{band,page-hero,faq-list,contact-band}`.
 
 ## Moving a page onto it (the recipe)
 

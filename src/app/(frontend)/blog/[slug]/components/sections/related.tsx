@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowTopRightIcon } from '@/app/components/icons/radix-icons';
 import type { BlogInner } from '@/payload-types';
-import { cardData, type BlogSummary } from '@/components/wg';
+import { cardData, type BlogSummary } from '@/app/components/wg';
 import { ArticleCard } from '../../../components/article-card';
 
 /**

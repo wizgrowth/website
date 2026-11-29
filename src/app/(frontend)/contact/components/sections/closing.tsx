@@ -1,5 +1,5 @@
 import { ContactBand } from '@/app/components/contact-band/contact-band';
-import { WA_BOOK_CALL, WA_GROWTH } from '@/components/wg/constants';
+import { WA_BOOK_CALL, WA_GROWTH } from '@/app/components/wg/constants';
 
 /**
  * The close: start on WhatsApp. The shared coral call-out band with this page's words and links: "Book a growth call"

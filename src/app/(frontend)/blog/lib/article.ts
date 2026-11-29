@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
 import type { BlogInner, Media, User } from '@/payload-types';
-import { CANONICAL_ORIGIN, ORG_ID } from '@/components/wg/constants';
-import { coverOf, postHref } from '@/components/wg';
+import { CANONICAL_ORIGIN, ORG_ID } from '@/app/components/wg/constants';
+import { coverOf, postHref } from '@/app/components/wg';
 
 /** The post's author, when the CMS resolved the relation to a user (not just an id). */
 export function authorOf(post: BlogInner): User | null {

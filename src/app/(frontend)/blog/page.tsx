@@ -2,8 +2,8 @@ import { cache } from 'react';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { PageBreadcrumb } from '@/app/components/breadcrumb/page-breadcrumb';
-import { getMeta } from '@/app/utils/get-meta';
-import { Schema } from '@/components/scripts/schema';
+import { getMeta } from '@/lib/get-meta';
+import { Schema } from '@/app/components/scripts/schema';
 import {
   breadcrumbSchema,
   cardData,
@@ -12,7 +12,7 @@ import {
   pickFeatured,
   schemaList,
   topicCounts,
-} from '@/components/wg';
+} from '@/app/components/wg';
 import { BottomCta, Intro, JournalHub, Picks, Spotlight } from './components';
 import { BLOG_CRUMBS, BLOG_META, BLOG_SCHEMA } from './constants/blog';
 

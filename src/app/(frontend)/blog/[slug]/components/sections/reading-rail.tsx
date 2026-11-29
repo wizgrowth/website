@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { ArticleHeading } from '@/payload-components/richtext/headings';
+import type { ArticleHeading } from '../richtext/headings';
 
 type ReadingRailProps = {
   headings: ArticleHeading[];

@@ -1,4 +1,4 @@
-import { Schema } from '@/components/scripts/schema';
+import { Schema } from '@/app/components/scripts/schema';
 import { getAcademyMetadata, getAcademyStructuredData } from '../lib/academy-seo';
 import { Changes, Closing, Faq, Fees, Fit, Hero, How, Outline } from './components';
 import { PAGE } from './constants/owners';

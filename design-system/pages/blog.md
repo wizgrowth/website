@@ -28,10 +28,10 @@ Run `python3 design-system/tools/blog-fixtures/blog-fixtures.py apply` to put 27
   [slug]/
     page.tsx                      generateMetadata, <Schema/>, the sections, the reading grid
     components/sections/          banner, reading-rail (client), rail-cta, prose (Tldr, Faqs, ContextCta, Prose), author (Avatar, Publisher), related
-src/payload-components/richtext/  block-convertor.tsx restyles the three in-body blocks (stat card, pull quote, inline CTA)
+    components/richtext/          the CMS rich-text renderer; block-convertor.tsx restyles the three in-body blocks (stat card, pull quote, inline CTA)
 ```
 
-ESLint's type rule covers `blog/` and `block-convertor.tsx`. The old helpers (`Shell`, `Label`, `TopicChip`, `BlogCrumb`) and the old hand-drawn `WaIcon` are deleted; the trail is `PageBreadcrumb`, topics are the shadcn `Badge`, buttons are the shadcn `Button`, the FAQ is the shadcn `Accordion`, the search is the shadcn `Input`.
+ESLint's type rule covers all of `blog/`, the renderer included. The old helpers (`Shell`, `Label`, `TopicChip`, `BlogCrumb`) and the old hand-drawn `WaIcon` are deleted; the trail is `PageBreadcrumb`, topics are the shadcn `Badge`, buttons are the shadcn `Button`, the FAQ is the shadcn `Accordion`, the search is the shadcn `Input`.
 
 ## The index (surfaces: canvas, cream, canvas with the coral band, then the dark footer)
 
@@ -56,7 +56,7 @@ Cards (`ArticleCard`) have two sizes: `grid` (the index's, a 160px cover, two-li
 | `Related` | A cream band: "Keep the ideas going." and two outline cards. |
 | In-body blocks | `StatCard` (a dark card, the figure large in serif and coral), `PullQuote` (serif with the coral rule), `InlineCta` (a cream card, the question in serif, a coral WhatsApp button and an outline button). |
 
-Heading ids come from one rule (`headingSlug` in `payload-components/richtext/headings.ts`) used by both the body and the rail, so anchors cannot drift.
+Heading ids come from one rule (`headingSlug` in `blog/[slug]/components/richtext/headings.ts`) used by both the body and the rail, so anchors cannot drift.
 
 ## What is the same, and what is different from the old pages
 

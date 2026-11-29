@@ -2,9 +2,9 @@ import { cache } from 'react';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { PageBreadcrumb } from '@/app/components/breadcrumb/page-breadcrumb';
-import { getMeta } from '@/app/utils/get-meta';
-import { Schema } from '@/components/scripts/schema';
-import { breadcrumbSchema, fromMeta, schemaList } from '@/components/wg';
+import { getMeta } from '@/lib/get-meta';
+import { Schema } from '@/app/components/scripts/schema';
+import { breadcrumbSchema, fromMeta, schemaList } from '@/app/components/wg';
 import { Booking, Channels, Closing, Hero, NextSteps } from './components';
 import { CONTACT_CRUMBS, CONTACT_META, CONTACT_SCHEMA } from './constants/contact';
 

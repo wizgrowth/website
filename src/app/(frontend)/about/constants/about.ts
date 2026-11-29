@@ -1,5 +1,5 @@
 import type { Crumb } from '@/app/components/breadcrumb/page-breadcrumb';
-import { CANONICAL_ORIGIN, ORG_ID } from '@/components/wg';
+import { CANONICAL_ORIGIN, ORG_ID } from '@/app/components/wg';
 
 /** Metadata used when the page has no CMS record (it has none: all copy is in this folder). */
 export const ABOUT_META = {

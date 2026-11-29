@@ -19,7 +19,7 @@ import {
 } from '@/app/components/ui/sheet';
 import { Wordmark } from '@/app/components/wordmark/wordmark';
 import { cn } from '@/lib/utils';
-import { LINK_ICONS, MENUS, MENU_KEYS, NAV_LINKS } from '../constants';
+import { MENUS, MENU_KEYS, NAV_LINKS } from '../constants';
 import { MenuLink } from '../menu-link';
 
 /**
@@ -64,7 +64,7 @@ export function MobileNav() {
                               href={link.href}
                               title={link.title}
                               blurb={link.blurb}
-                              icon={LINK_ICONS[link.href]}
+                              icon={link.icon}
                             />
                           </li>
                         ))}
@@ -76,7 +76,7 @@ export function MobileNav() {
             </Accordion>
             <ul className="m-0 grid list-none p-0">
               {NAV_LINKS.map((link) => (
-                <li key={link.id} className="border-b border-border">
+                <li key={link.href} className="border-b border-border">
                   <a href={link.href} className="flex items-center gap-3 py-5 text-title-md">
                     <link.icon aria-hidden="true" className="size-5 text-muted-foreground" />
                     {link.title}

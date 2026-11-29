@@ -1,18 +1,19 @@
 import type { CollectionConfig } from 'payload';
-import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import { allow, hideFromAdmin, publicRead } from '@/access/permissions';
 import { revalidatePaths } from '@/lib/revalidate';
 
-// One document per service page, rendered at /services/<slug>/.
-// A collection rather than a global per page, so new services can be added
-// from the admin panel without a migration and a deploy.
+// One document per service page, holding that page's SEO settings (the SEO tab, which the SEO
+// plugin adds in payload.config.ts). The pages themselves, and all their text, are in code under
+// src/app/(frontend)/services/; each page names its document by `cmsSlug`. The content fields
+// this collection once had (headline, lead, steps, FAQs...) were read by nothing and were removed
+// on 2026-11-30.
 export const ServicePages: CollectionConfig = {
   slug: 'servicePages',
   labels: { singular: 'Service Page', plural: 'Service Pages' },
   admin: {
     hidden: hideFromAdmin('servicePages'),
     useAsTitle: 'name',
-    defaultColumns: ['name', 'slug', 'order'],
+    defaultColumns: ['name', 'slug'],
   },
   access: {
     read: publicRead('servicePages'),
@@ -20,14 +21,14 @@ export const ServicePages: CollectionConfig = {
     update: allow('servicePages', 'update'),
     delete: allow('servicePages', 'delete'),
   },
-  defaultSort: 'order',
+  defaultSort: 'name',
   fields: [
     {
       label: 'Name',
       name: 'name',
       type: 'text',
       required: true,
-      admin: { description: 'Short label used in the services grid, nav and footer.' },
+      admin: { description: 'The name of the service, shown in this admin panel only.' },
     },
     {
       label: 'Slug',
@@ -35,83 +36,10 @@ export const ServicePages: CollectionConfig = {
       type: 'text',
       required: true,
       unique: true,
-      admin: { description: 'The URL segment, e.g. "seo" becomes /services/seo/.' },
-    },
-    {
-      label: 'Order',
-      name: 'order',
-      type: 'number',
-      defaultValue: 0,
-      admin: { description: 'Lower numbers appear first in the services grid.' },
-    },
-    {
-      label: 'Headline',
-      name: 'h1',
-      type: 'text',
-      required: true,
-      admin: { description: 'The page heading, without the highlighted words.' },
-    },
-    {
-      label: 'Headline Highlight',
-      name: 'h1Accent',
-      type: 'text',
       admin: {
-        description: 'The closing words of the headline, shown in the accent colour.',
+        description:
+          'Links this document to its page. Two pages were renamed and keep their old slug: "ai-citations" is /services/ai-search-visibility/ and "performance-marketing" is /services/demand-generation/.',
       },
-    },
-    {
-      label: 'Lead',
-      name: 'lead',
-      type: 'textarea',
-      admin: { description: 'The standfirst under the headline.' },
-    },
-    {
-      label: 'Card Text',
-      name: 'card',
-      type: 'textarea',
-      admin: { description: 'The summary shown on the /services/ grid.' },
-    },
-    {
-      label: 'Card Link Text',
-      name: 'cardCta',
-      type: 'text',
-      defaultValue: 'Learn more',
-    },
-    {
-      label: 'How We Run It',
-      name: 'steps',
-      type: 'array',
-      interfaceName: 'ServiceSteps',
-      fields: [
-        { label: 'Step', name: 'label', type: 'text', required: true },
-        { label: 'Detail', name: 'text', type: 'textarea', required: true },
-      ],
-    },
-    {
-      label: "What's Included",
-      name: 'includes',
-      type: 'array',
-      interfaceName: 'ServiceIncludes',
-      fields: [{ label: 'Item', name: 'item', type: 'text', required: true }],
-    },
-    {
-      label: 'Timelines, Pricing, Honesty',
-      name: 'honesty',
-      type: 'richText',
-      editor: lexicalEditor({}),
-    },
-    {
-      label: 'FAQs',
-      name: 'faqs',
-      type: 'array',
-      interfaceName: 'ServiceFaqs',
-      admin: {
-        description: 'Shown as boxes at the foot of the page and used for FAQPage schema.',
-      },
-      fields: [
-        { label: 'Question', name: 'question', type: 'text', required: true },
-        { label: 'Answer', name: 'answer', type: 'textarea', required: true },
-      ],
     },
   ],
   hooks: {

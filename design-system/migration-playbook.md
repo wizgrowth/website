@@ -9,7 +9,7 @@ Use this for every page that is not yet on the React + Tailwind system (see the 
 1. Read [architecture.md](architecture.md), [tokens.md](tokens.md), [components.md](components.md).
 2. Find what the page imports. For the HTML-string pages that is a `*-page.tsx`/`layout.tsx` plus a CSS file in `src/app/(legacy)/` and a script in `public/<area>/app.js`. List every one.
 3. Find what **else** uses those files. `grep -rn "<file>" src`. Do not edit or delete a file another route still imports (see "Shared legacy code that must stay").
-4. Work on the same branch you are on. Do not mix the migration with unrelated changes: touch only the route's folder, `src/components/`, `tailwind.config.js` and, if needed, `next.config.mjs`.
+4. Work on the same branch you are on. Do not mix the migration with unrelated changes: touch only the route's folder, `src/app/components/`, `tailwind.config.js` and, if needed, `next.config.mjs`.
 
 ## 1. Capture the baseline (do this first)
 

@@ -4,6 +4,30 @@ Newest first. One entry per change: **what**, **why**, **follow next time**. Add
 
 ---
 
+## 2026-11-30 (architecture cleanup: one components folder, the page registry, `yarn verify`)
+
+The first of the steps before the marketer's agent team (the plan is in the owner's notes; `DESIGN.md`, `ARCHITECTURE.md` and `CLAUDE.md` come next). No page looks different.
+
+**What**
+
+- **One components folder.** `src/components/` is gone: `scripts/schema.tsx` and the `wg/` helpers (site constants, structured data, the blog and service data readers) moved into `src/app/components/`. `src/app/utils/get-meta.ts` is now `src/lib/get-meta.ts`. The blog's rich-text renderer (`src/payload-components/richtext/`) moved under the only route that uses it, `blog/[slug]/components/richtext/`, so ESLint's type rule now covers all of it. The unused `@components/*` alias is removed.
+- **The page registry**, `src/app/constants/pages.ts`: every static page once, with its name, its menu (group, icon, blurb) and its `/llms.txt` note. The sitemap, `/llms.txt`, the header dropdowns, the phone menu and the footer all read it. It replaces `site-links.ts`, the menu icons map (`LINK_ICONS`) and the page lists hard-coded in the sitemap and `llms.txt`. Same 17 pages in the sitemap and the same menus (checked on the dev server); in `llms.txt` "About" now comes before "Contact". The sitemap falls back to the live address when `NEXT_PUBLIC_SITE_DOMAIN` is not set (it printed "undefined/..." locally).
+- **Unused CMS fields removed** (migration `20261129_191251_drop_unused_cms_fields`): each page global's title (home, contact, services, blog, academy) and the service pages' headline, lead, card, steps, inclusions, "honesty" text, FAQs and order. Nothing on the site read them, so editing them changed nothing. The globals now show only the SEO tab, and a service page document holds its name, its slug and its SEO tab.
+- **Migrations run in one place and stop a bad deploy.** The build runs `payload migrate` and, if it fails, the build fails (it used to carry on). The GitHub Action that also migrated on every push to main (a second migrator racing the build) is deleted.
+- **No preview deployments** (`vercel.json`): Vercel builds only production. Previews failed anyway (the database address is set for production only), and giving them the production database would run migrations on it.
+- **Node 24 on Vercel**: `engines` said `>=20.9.0`, which Vercel read as "the newest", so production had moved to Node 26 on its own. It is now `24.x`, the same as local development. The stray `pnpm` engine and settings are gone (the site installs with Yarn), and so are `package-lock.json` (Vercel warned about two lockfiles) and the old Mongo `docker-compose.yml`.
+- **`yarn verify`**, one command before every pull request: type-check, ESLint, Prettier, `check:pages` (every page folder is in the registry, and every entry has a page), `check:patterns` (each pattern kind is used in one place; the services hero card's `kagome` is the one listed shared role), the production build, and `audit:design` (the type and spacing audit on every registry page at 1440, 768 and 390px against `next start`: 51 runs, about two minutes). `puppeteer-core` is now a dev dependency. Prettier skips Payload's generated files (`.prettierignore`); seven source files were reformatted.
+- **The design audit missed the wordmark**: it skipped "wizgrowth" in lower case only, so the "WizGrowth" wordmark counted as off-scale text. It now compares in lower case.
+- **Project skills**: `vercel-react-best-practices` and `vercel-composition-patterns` were added to the repo's skills (`.claude/skills/`, `skills-lock.json`) beside the six Next.js ones, so anyone who clones the repo gets them. `.hallmark/` and `.claude/settings.local.json` are git-ignored (per machine).
+
+**Follow next time**
+
+- **A new static page = its folder + one entry in `src/app/constants/pages.ts`.** Do not add pages to the sitemap, `llms.txt` or the menus by hand.
+- **Run `yarn verify` before opening a pull request.** It needs Google Chrome for the audit (`CHROME=` elsewhere than the macOS default).
+- **A CMS field nothing reads is removed, not left in the admin.** Every field there should change something on the site.
+
+---
+
 ## 2026-11-28 (share image and logo on the new brand; "Marketing in 2027"; blog rail card fixed)
 
 **What**

@@ -2,7 +2,7 @@
 
 import Image, { type ImageProps } from 'next/image';
 import { useState } from 'react';
-import type { Cover } from '@/components/wg';
+import type { Cover } from '@/app/components/wg';
 import { cn } from '@/lib/utils';
 import { AnswersCoverArt, SearchCoverArt } from './cover-art';
 
@@ -18,7 +18,7 @@ type CoverImageProps = Omit<ImageProps, 'src' | 'alt' | 'width' | 'height'> & {
 // pictures were lilac and lime photographs; they are drawn now, flat, in the site's colours. CMS images live
 // in an external object store: if it is unreachable, a card with a broken picture is worse than a card with
 // the topic's drawing.
-// (Only the type is imported from '@/components/wg': its barrel pulls in the CMS, which must not reach the browser. The
+// (Only the type is imported from '@/app/components/wg': its barrel pulls in the CMS, which must not reach the browser. The
 // stock covers are recognised by their folder; the search one has the magnifying glass in its name. See `BLOG_COVERS`
 // in blog-data.ts.)
 const STOCK_FOLDER = '/images/blog/';

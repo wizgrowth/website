@@ -9,13 +9,9 @@ export const BlogHome: GlobalConfig = {
     read: publicRead('blogHome'),
     update: allow('blogHome', 'update'),
   },
-  fields: [
-    {
-      name: 'title', // required
-      type: 'text', // required
-      required: true,
-    },
-  ],
+  // Only the SEO tab, which the SEO plugin adds (payload.config.ts): the page's text lives in code.
+  // An empty tabs field makes the plugin skip its "Content" tab, which would have nothing in it.
+  fields: [{ type: 'tabs', tabs: [] }],
   hooks: {
     afterChange: [revalidateHook(['/blog'])],
   },

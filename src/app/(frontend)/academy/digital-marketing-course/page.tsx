@@ -1,4 +1,4 @@
-import { Schema } from '@/components/scripts/schema';
+import { Schema } from '@/app/components/scripts/schema';
 import { getAcademyMetadata, getAcademyStructuredData } from '../lib/academy-seo';
 import { Closing, Curriculum, Faq, Fees, Fit, Hero, Outcomes, Tools } from './components';
 import { PAGE } from './constants/course';

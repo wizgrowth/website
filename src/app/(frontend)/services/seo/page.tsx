@@ -1,4 +1,4 @@
-import { Schema } from '@/components/scripts/schema';
+import { Schema } from '@/app/components/scripts/schema';
 import { getServiceMetadata, getServiceStructuredData } from '../lib/service-seo';
 import {
   Capabilities,

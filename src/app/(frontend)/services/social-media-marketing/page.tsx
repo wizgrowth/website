@@ -1,4 +1,4 @@
-import { Schema } from '@/components/scripts/schema';
+import { Schema } from '@/app/components/scripts/schema';
 import { getServiceMetadata, getServiceStructuredData } from '../lib/service-seo';
 import { Closing, ClosingCta, Faq, Hero, Loop, Platforms, Principle, Rhythm } from './components';
 import { SOCIAL_PAGE } from './constants/social';

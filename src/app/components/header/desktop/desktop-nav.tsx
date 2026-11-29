@@ -11,7 +11,7 @@ import {
   navigationMenuTriggerStyle,
 } from '@/app/components/ui/navigation-menu';
 import { cn } from '@/lib/utils';
-import { LINK_ICONS, MENUS, MENU_KEYS, NAV_LINKS, type MenuKey } from '../constants';
+import { MENUS, MENU_KEYS, NAV_LINKS, type MenuKey } from '../constants';
 import { MenuLink } from '../menu-link';
 
 // The agency's six links sit in two columns beside the intro tile; the academy's three in one.
@@ -82,7 +82,7 @@ export function DesktopNav() {
                           href={link.href}
                           title={link.title}
                           blurb={link.blurb}
-                          icon={LINK_ICONS[link.href]}
+                          icon={link.icon}
                         />
                       </NavigationMenuLink>
                     ))}
@@ -93,7 +93,7 @@ export function DesktopNav() {
           );
         })}
         {NAV_LINKS.map((link) => (
-          <NavigationMenuItem key={link.id}>
+          <NavigationMenuItem key={link.href}>
             <NavigationMenuLink asChild>
               <a href={link.href} className={navigationMenuTriggerStyle()}>
                 {link.title}

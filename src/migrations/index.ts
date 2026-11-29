@@ -16,6 +16,7 @@ import * as migration_20261128_160410_mcp_demobooking from './20261128_160410_mc
 import * as migration_20261128_160524_mcp_demobooking_write from './20261128_160524_mcp_demobooking_write';
 import * as migration_20261128_162548_user_permissions from './20261128_162548_user_permissions';
 import * as migration_20261128_163401_user_permissions_hide from './20261128_163401_user_permissions_hide';
+import * as migration_20261129_191251_drop_unused_cms_fields from './20261129_191251_drop_unused_cms_fields';
 
 export const migrations = [
   {
@@ -107,5 +108,10 @@ export const migrations = [
     up: migration_20261128_163401_user_permissions_hide.up,
     down: migration_20261128_163401_user_permissions_hide.down,
     name: '20261128_163401_user_permissions_hide',
+  },
+  {
+    up: migration_20261129_191251_drop_unused_cms_fields.up,
+    down: migration_20261129_191251_drop_unused_cms_fields.down,
+    name: '20261129_191251_drop_unused_cms_fields'
   },
 ];

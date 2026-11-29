@@ -4,7 +4,7 @@ import { cardVariants } from '@/app/components/ui/card';
 import { Separator } from '@/app/components/ui/separator';
 import { Wordmark } from '@/app/components/wordmark/wordmark';
 import { EMAIL, EMAIL_HREF, PHONE_DISPLAY, PHONE_HREF } from '@/app/constants/contact';
-import { ACADEMY_LINKS, AGENCY_LINKS } from '@/app/constants/site-links';
+import { menuLinks } from '@/app/constants/pages';
 import { cn } from '@/lib/utils';
 import { SocialLinks } from './social-links';
 
@@ -57,7 +57,7 @@ export function Footer() {
                   Agency
                 </a>
               </h3>
-              {AGENCY_LINKS.map((link) => (
+              {menuLinks('agency').map((link) => (
                 <a key={link.href} href={link.href} className={LINK}>
                   {link.title}
                 </a>
@@ -70,7 +70,7 @@ export function Footer() {
                   Academy
                 </a>
               </h3>
-              {ACADEMY_LINKS.map((link) => (
+              {menuLinks('academy').map((link) => (
                 <a key={link.href} href={link.href} className={LINK}>
                   {link.title}
                 </a>

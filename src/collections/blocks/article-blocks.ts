@@ -2,7 +2,7 @@ import type { Block } from 'payload';
 
 // Blocks available inside a blog article's rich-text body.
 // Inserted from the editor's block menu, rendered by
-// src/payload-components/richtext/block-convertor.tsx
+// src/app/(frontend)/blog/[slug]/components/richtext/block-convertor.tsx
 
 export const StatCard: Block = {
   slug: 'statCard',

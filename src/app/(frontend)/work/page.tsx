@@ -1,8 +1,8 @@
 import { PageBreadcrumb } from '@/app/components/breadcrumb/page-breadcrumb';
 import { ContactBand } from '@/app/components/contact-band/contact-band';
-import { getMeta } from '@/app/utils/get-meta';
-import { Schema } from '@/components/scripts/schema';
-import { breadcrumbSchema, schemaList } from '@/components/wg';
+import { getMeta } from '@/lib/get-meta';
+import { Schema } from '@/app/components/scripts/schema';
+import { breadcrumbSchema, schemaList } from '@/app/components/wg';
 import { CaseStudy, Chapters, Flagship, Hero } from './components';
 import { WORK_CRUMBS, WORK_META } from './constants/work';
 

@@ -36,7 +36,7 @@ const SCALE = [
   ['display-lg (phone)', 36, 400, 1.1, -1, true],
   ['display-md (phone)', 28, 400, 1.15, -0.5, true],
 ];
-// the wordmark is a logo: the one text outside the scale
+// the wordmark is a logo: the one text outside the scale (matched in lower case: it is written "WizGrowth")
 const IGNORE_TEXT = new Set(['wizgrowth']);
 const SPACING = new Set([0, 1, 2, 4, 8, 12, 14, 16, 20, 24, 32, 48, 64, 96]); // 1, 2: borders; 14 and 10: the input and tab paddings
 const ALLOWED_EXTRA = new Set([10]);
@@ -73,7 +73,7 @@ const measure = () =>
         const c = getComputedStyle(el);
         if (own.length) {
           const label = el.textContent.trim().slice(0, 30);
-          if (IGNORE_.includes(label)) continue;
+          if (IGNORE_.includes(label.toLowerCase())) continue;
           const size = parseFloat(c.fontSize);
           const lh = c.lineHeight === 'normal' ? 1.2 : parseFloat(c.lineHeight) / size;
           const ls = c.letterSpacing === 'normal' ? 0 : parseFloat(c.letterSpacing);

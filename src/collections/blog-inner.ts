@@ -15,7 +15,7 @@ export const BlogInner: CollectionConfig = {
   },
   // What another document gets when it relates to an article (e.g. an
   // article's relatedPosts): the card fields, never the body. See
-  // SUMMARY_SELECT in src/components/wg/blog-data.ts.
+  // SUMMARY_SELECT in src/app/components/wg/blog-data.ts.
   defaultPopulate: {
     slug: true,
     title: true,

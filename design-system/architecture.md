@@ -1,4 +1,6 @@
-# Architecture
+# Architecture (history)
+
+> **Superseded on 2026-11-30 by [ARCHITECTURE.md](../ARCHITECTURE.md) at the repo root**, which holds the current rules. This file is kept as the record of how the structure was worked out during the migration; where the two disagree, ARCHITECTURE.md is right.
 
 This is the shape of the Zoona website repo (`~/Documents/zoona-website`), which is the reference for how a page in this company's Next.js sites is laid out, and it is also how this repo started (April 2025): **one root layout renders the header, `<main>{children}</main>` and the footer; `page.tsx` only composes sections; sections live in `_<page>/components/sections/`; shared UI lives in `src/app/components/<name>/`.**
 
@@ -122,7 +124,7 @@ Every page now shares one root layout, so `next/link` works between any two of t
 
 | File | Change | Why |
 |------|--------|-----|
-| `tailwind.config.js` | Added fonts, type scale, shadows, radii, colours, washes, keyframes. Names do not collide with the shadcn names (`accent`, `muted`, `card`, `border`). | Tokens live in one place. See [tokens.md](tokens.md). |
+| `tailwind.config.js` | Added fonts, type scale, shadows, radii, colours, washes, keyframes. Names do not collide with the shadcn names (`accent`, `muted`, `card`, `border`). | Tokens live in one place; their roles are in [DESIGN.md](../DESIGN.md). |
 | `components.json`, `package.json` (2026-11-27) | shadcn (style `new-york`, Tailwind 3.4): `aliases.ui` = `@/app/components/ui`, css = `(frontend)/global.css`. Radix packages were added for the `ui/` components. | The CLI writes straight into the `ui/` layer. |
 | `tailwind.config.js` (2026-11-27) | The Claude tokens were added **beside** the old ones (colours, `container`, `fontFamily.sans` / `serif`, the `display-*`, `title-*`, `body-*`, `caption*` font sizes, radii `xs` to `xl`, accordion keyframes). The old tokens stay while pages use them. | Unmigrated pages keep working. See [claude-system.md](claude-system.md). |
 | `src/app/(frontend)/global.css` (2026-11-27) | Rewritten: the Claude palette as HSL variables, shadcn's names mapped to it. No global `border-color` rule. | One source for the `ui/` components and the pages. |

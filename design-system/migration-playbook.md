@@ -6,7 +6,7 @@ Use this for every page that is not yet on the React + Tailwind system (see the 
 
 ## 0. Before you touch anything
 
-1. Read [architecture.md](architecture.md), [tokens.md](tokens.md), [components.md](components.md).
+1. Read [ARCHITECTURE.md](../ARCHITECTURE.md), [DESIGN.md](../DESIGN.md) and [components.md](components.md).
 2. Find what the page imports. For the HTML-string pages that is a `*-page.tsx`/`layout.tsx` plus a CSS file in `src/app/(legacy)/` and a script in `public/<area>/app.js`. List every one.
 3. Find what **else** uses those files. `grep -rn "<file>" src`. Do not edit or delete a file another route still imports (see "Shared legacy code that must stay").
 4. Work on the same branch you are on. Do not mix the migration with unrelated changes: touch only the route's folder, `src/app/components/`, `tailwind.config.js` and, if needed, `next.config.mjs`.
@@ -43,7 +43,7 @@ Content (copy, FAQs, prices) is typed data, not markup. If a widget is needed by
 
 ## 3. Build
 
-1. Add any **new token** to `tailwind.config.js` first (name it so it cannot collide with a shadcn name), then document it in [tokens.md](tokens.md). Do not hard-code values.
+1. Add any **new token** to `tailwind.config.js` first (name it so it cannot collide with a shadcn name), then give it a row in the Tokens section of [DESIGN.md](../DESIGN.md) (`yarn check:tokens` fails without one). A new token is the owner's decision. Do not hard-code values.
 2. Do **not** render the header, footer, WhatsApp button or enquiry dialog in the page: the root layout has them. Use `Container`, `buttonVariants`/`ButtonLink`, `SectionHead`, `Artifact`/`MediaPanel`, `TextLink` and `EnquiryLink` from `src/app/components/` (see [components.md](components.md)).
 3. Move **words** across verbatim. Headings keep their level. Links keep their `href`. Structured data keeps its content.
 4. Write sections as server components; add `'use client'` only where state is needed. List them in `components/sections/index.ts` and re-export from `components/index.ts`.

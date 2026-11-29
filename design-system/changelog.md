@@ -4,6 +4,29 @@ Newest first. One entry per change: **what**, **why**, **follow next time**. Add
 
 ---
 
+## 2026-11-30 (DESIGN.md, ARCHITECTURE.md and CLAUDE.md: the rules move to the root)
+
+Step 2 before the marketer's agent team. No page looks different.
+
+**What**
+
+- **`DESIGN.md`** (repo root) is now the one source of truth for how the site looks and reads: every token and its role, the colour, type, spacing, shape, motion, composition, component, pattern and drawing rules, a Voice section, and Faceman's checklist (18 checks, each with how to verify it). It condenses `claude-system.md`, `design-preferences.md`, `signature-geometry.md`, `section-playbook.md`, the page docs and the owner's notes. Where they disagreed, the newest rule won: sentence case for labels and tags (`text-caption-uppercase` is now the coral badge's only); `PageHero` for new pages (About, Contact, Work and the Blog keep their editorial heroes); 8 inside a group and 32 between; captions in `muted-foreground`, `faint` for placeholders only; the coral glow only inside `PageHero`.
+- **`ARCHITECTURE.md`** (repo root) is the build rules: the folder tree, static versus dynamic content, a page's anatomy and the steps to add one, components and imports, the CMS (access, the additive-only schema procedure, migrations, data readers, revalidation), the SEO plumbing, `yarn verify`, deploys, the git workflow, the locked paths and the "do not" list. It supersedes `design-system/architecture.md`, which stays as history.
+- **`CLAUDE.md`** (repo root): a short file every Claude Code session reads: pointers to the two files and the working rules (one requirement per branch, `yarn verify` before a pull request, locked paths, facts come from people, secrets stay in `.env`, a dev server someone else started is theirs, lessons go in the changelog).
+- **`design-system/`** is now recipes, page docs and history (its README says so). `tokens.md` is deleted: its live rules are in DESIGN.md; the old tokens it described are gone.
+- **Unused tokens removed from `tailwind.config.js`**: the old brand's colours (`paper`, `ink`, `subtle`, `rule`, `lime`, `field`, `fail`, `primary-100` to `primary-700`, the old `surface` default), the fluid text sizes (`display`, `display-s`, `section`, `title`, `lead`, `figure`), the fonts `mono`, `display`, `ui`, `body`, `blog`, `blog-mono`, the radii `control`, `card`, `media`, the shadows, the `wash-*` gradients, the `settle` and `drop-item` animations, the `xxs` and `xs` screens and the spacing step `30`. None was used: the built CSS is the same apart from two classes Tailwind had generated from a comment and the code-font fallback list (now Tailwind's default; same on a Mac). `src/lib/utils.ts` lists only the real type tokens for tailwind-merge.
+- **`yarn check:tokens`** (`scripts/check-tokens.mjs`, in `yarn verify`): every token in `tailwind.config.js` has a row in DESIGN.md's Tokens section, and every row names a real token. 71 tokens.
+- **ESLint's type rule now covers every page and shared component** (`src/app/(frontend)/**` and `src/app/components/**`, except `ui/` and the wordmark), so a new page is checked the day it is created. It passed with no new errors.
+- Stale references fixed: the `Reveal` row in `components.md` (the component no longer exists), `site-links.ts` in the footer's row, a comment in `blog-inner.ts`, and the playbook's links to `tokens.md`.
+
+**Follow next time**
+
+- **Change a rule in DESIGN.md or ARCHITECTURE.md first**, then the code; the owner approves both. `design-system/` gets the long version and the changelog the why.
+- **A new token is a row in DESIGN.md in the same change** (`yarn check:tokens` fails otherwise).
+- Known, not fixed here: a service page's save hook refreshes `/services/<cms slug>/`, which for the two renamed services is the old address (their pages still refresh hourly).
+
+---
+
 ## 2026-11-30 (architecture cleanup: one components folder, the page registry, `yarn verify`)
 
 The first of the steps before the marketer's agent team (the plan is in the owner's notes; `DESIGN.md`, `ARCHITECTURE.md` and `CLAUDE.md` come next). No page looks different.

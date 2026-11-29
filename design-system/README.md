@@ -1,33 +1,23 @@
-# WizGrowth design system
+# WizGrowth design system: recipes and history
 
-Read this folder before you build or change any page. It records how the site is built, why, and what to follow when a page is revamped. It is written for LLM coding agents and for people; every rule names the file or class it applies to.
+**The rules are at the root of the repo:** [DESIGN.md](../DESIGN.md) (how the site looks and reads) and [ARCHITECTURE.md](../ARCHITECTURE.md) (how it is built). When this folder and those files disagree, the root files win. This folder holds what they point to: the full recipes, one doc per page, the owner's taste in their words, and the changelog of what changed and why.
 
-## Read in this order
+## The files
 
 | # | File | Read it for |
 |---|------|-------------|
-| 1 | [architecture.md](architecture.md) | The folder structure, server/client rules, and what is shared vs page-specific. **Start here.** |
-| 2 | [claude-system.md](claude-system.md) | **The current look**: the Claude design system, built from shadcn components in `src/app/components/ui/`. The rules for using it, its tokens, the deviations, and which pages are on it. **Read before any design work.** |
+| 1 | [architecture.md](architecture.md) | History: the architecture as it was written during the migration. **Superseded by [ARCHITECTURE.md](../ARCHITECTURE.md).** |
+| 2 | [claude-system.md](claude-system.md) | The full recipe for the current look (the Claude design system on shadcn components in `src/app/components/ui/`): the text rules in detail, the deviations, how a page is audited. |
 | 2a' | [signature-geometry.md](signature-geometry.md) | **The signature motif (settled; the recipe to copy is at the top)**: circle geometry after the circle grids Islamic geometric design is built on (interlaced circles, tangent rings, rosettes), drawn quietly in cream, ink and coral. How it was found, the `GeometricPattern` component, and the rules for using it. |
 | 2c | [section-playbook.md](section-playbook.md) | **How to design a new section from a short brief**: the ten steps, the illustration recipe, what the owner's words mean, and the mistakes that cost a round. Read it when asked to design or redesign a section. |
 | 2a | [design-preferences.md](design-preferences.md) | **The owner's taste**: what they like and dislike in a design, the principles to design with, and the pattern kit (dot grids, glows, illustrations, wide cards). Read before designing any section. |
-| 2b | [tokens.md](tokens.md) | The old tokens (paper, ink, lime...), now almost all unused, and what was deleted with the services redesign. The current ones are in claude-system.md. |
 | 3 | [components.md](components.md) | Every shared and page component: what it is for and how to use it. |
 | 4 | [migration-playbook.md](migration-playbook.md) | The step-by-step recipe for moving another page to this system, and how to prove nothing broke. |
 | 5 | [pages/homepage.md](pages/homepage.md), [pages/services.md](pages/services.md), [pages/about.md](pages/about.md), [pages/contact.md](pages/contact.md), [pages/work.md](pages/work.md), [pages/academy.md](pages/academy.md), [pages/blog.md](pages/blog.md) | One page doc per migrated page: sections, content sources, interactions, SEO constraints. |
 | 5a | [cms-access.md](cms-access.md) | **Who can do what in the admin panel and its API**: the admin, user and guest roles, the per-person permissions an admin ticks on a profile, how the code uses them, and what a change does to sign-in in production. |
 | 6 | [changelog.md](changelog.md) | What changed, when, and **why**. Append an entry for every change. |
 
-## The rules that matter most (details in the files above)
-
-1. **Next.js App Router, React Server Components, Tailwind CSS.** No pages built from HTML strings, no new plain CSS files, no new scripts in `public/`.
-2. **Zoona's shape.** The root `layout.tsx` renders `<Header />`, `<main>{children}</main>` and `<Footer />`. `page.tsx` only composes: metadata, structured data, then the sections in order. Sections are one file each in `_<page>/components/sections/` with an `index.ts` at each level. Shared UI is `src/app/components/<name>/<name>.tsx`. Reference: `~/Documents/zoona-website`.
-3. **Server by default.** Add `'use client'` only to the smallest component that needs state, effects or browser APIs. Pass server-rendered content into it as props or children.
-4. **Use the tokens, and the `ui/` components.** Colours, fonts, sizes, radii and shadows come from `tailwind.config.js` (see [claude-system.md](claude-system.md); the old ones are in [tokens.md](tokens.md)). Buttons, cards, tabs, accordions, fields, dialogs and menus are **shadcn files in `src/app/components/ui/`, one file each, themed once**; pages import only from those files, never from `@radix-ui/*`, and never hand-build a primitive. **Text takes one type token by role, never loose size, weight, line-height or tracking utilities; ESLint enforces it in the new-look code and `design-system/tools/audit-scale.mjs` measures the rendered page ([claude-system.md](claude-system.md), "Text rules").** No hard-coded hex values in components.
-5. **Keep the words.** Copy, headings, links, structured data and meta tags are ranking assets. A restructure never changes them. [migration-playbook.md](migration-playbook.md) has the check.
-6. **Prove it.** Before and after a page migration: per-section screenshot diff, computed-style comparison, interaction test, SEO parity, `tsc`, ESLint, production build. Recipe in the playbook.
-
-## Status
+## Status (history: how each page reached the current look)
 
 | Area | State |
 |------|-------|

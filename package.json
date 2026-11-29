@@ -9,6 +9,7 @@
     "build": "yes | cross-env NODE_OPTIONS=--no-deprecation payload migrate && cross-env NODE_OPTIONS=--no-deprecation next build",
     "check:pages": "node scripts/check-pages.mjs",
     "check:patterns": "node scripts/check-patterns.mjs",
+    "check:tokens": "node scripts/check-tokens.mjs",
     "dev": "cross-env NODE_OPTIONS=--no-deprecation PORTLESS_PORT=1355 PORTLESS_HTTPS=0 portless wizgrowth next dev",
     "devsafe": "rm -rf .next && cross-env NODE_OPTIONS=--no-deprecation next dev",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,js,jsx,mjs,css,scss}\" \"scripts/**/*.mjs\"",
@@ -18,7 +19,7 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "typecheck": "tsc --noEmit",
-    "verify": "yarn typecheck && yarn lint && yarn format:check && yarn check:pages && yarn check:patterns && yarn build && yarn audit:design"
+    "verify": "yarn typecheck && yarn lint && yarn format:check && yarn check:pages && yarn check:patterns && yarn check:tokens && yarn build && yarn audit:design"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.0.1",

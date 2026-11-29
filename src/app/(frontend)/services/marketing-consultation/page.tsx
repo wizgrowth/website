@@ -1,4 +1,4 @@
-import { Schema } from '@/components/scripts/schema';
+import { Schema } from '@/app/components/scripts/schema';
 import { getServiceMetadata, getServiceStructuredData } from '../lib/service-seo';
 import { Closing, Faq, Hero, Included, Options, Plan, Process, Who, Why } from './components';
 import { CONSULT_PAGE } from './constants/consult';

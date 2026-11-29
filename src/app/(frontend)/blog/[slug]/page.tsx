@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
-import { getMeta } from '@/app/utils/get-meta';
-import { Schema } from '@/components/scripts/schema';
+import { getMeta } from '@/lib/get-meta';
+import { Schema } from '@/app/components/scripts/schema';
 import {
   breadcrumbSchema,
   faqSchema,
@@ -8,8 +8,8 @@ import {
   getPost,
   getRecentPosts,
   schemaList,
-} from '@/components/wg';
-import { extractHeadings } from '@/payload-components/richtext/headings';
+} from '@/app/components/wg';
+import { extractHeadings } from './components/richtext/headings';
 import { offerFor } from '../constants/offers';
 import { articleSchema, crumbsFor } from '../lib/article';
 import {

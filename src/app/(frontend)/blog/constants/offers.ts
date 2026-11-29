@@ -1,5 +1,5 @@
 import type { BlogInner } from '@/payload-types';
-import { WA_CAREER_REVIEW } from '@/components/wg/constants';
+import { WA_CAREER_REVIEW } from '@/app/components/wg/constants';
 import type { GoalKey } from '@/app/components/enquiry/enquiry-goals';
 
 export type Offer = {

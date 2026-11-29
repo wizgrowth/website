@@ -11,7 +11,7 @@ import { GeometricPattern } from '@/app/components/pattern/geometric-pattern';
 import { Button } from '@/app/components/ui/button';
 import { Card } from '@/app/components/ui/card';
 import { Input } from '@/app/components/ui/input';
-import type { CardData } from '@/components/wg';
+import type { CardData } from '@/app/components/wg';
 import { ArticleCard } from '../article-card';
 import { EnquiryButton } from '../enquiry-button';
 import { PAGE_SIZE } from '../../constants/blog';

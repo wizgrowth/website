@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowTopRightIcon } from '@/app/components/icons/radix-icons';
 import { Badge } from '@/app/components/ui/badge';
 import { cardVariants } from '@/app/components/ui/card';
-import type { CardData } from '@/components/wg';
+import type { CardData } from '@/app/components/wg';
 import { cn } from '@/lib/utils';
 import { CoverImage } from './cover-image';
 

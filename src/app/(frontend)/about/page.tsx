@@ -1,8 +1,8 @@
 import { PageBreadcrumb } from '@/app/components/breadcrumb/page-breadcrumb';
 import { ContactBand } from '@/app/components/contact-band/contact-band';
-import { getMeta } from '@/app/utils/get-meta';
-import { Schema } from '@/components/scripts/schema';
-import { FOUNDER_SCHEMA, breadcrumbSchema, schemaList } from '@/components/wg';
+import { getMeta } from '@/lib/get-meta';
+import { Schema } from '@/app/components/scripts/schema';
+import { FOUNDER_SCHEMA, breadcrumbSchema, schemaList } from '@/app/components/wg';
 import { Founder, Hero, Story, Values } from './components';
 import { ABOUT_CRUMBS, ABOUT_META, ABOUT_SCHEMA } from './constants/about';
 

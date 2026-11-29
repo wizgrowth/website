@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import { getPayload } from 'payload';
 import config from '@payload-config';
-import { Schema } from '@/components/scripts/schema';
+import { Schema } from '@/app/components/scripts/schema';
 import { Audiences, Closing, Courses, Difference, Hero, Proof, Trainer } from './components';
 import { PAGE } from './constants/hub';
 import { getAcademyMetadata, getAcademyStructuredData } from './lib/academy-seo';

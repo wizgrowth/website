@@ -42,12 +42,12 @@ src/app/
     enquiry/                          the enquiry feature: provider, dialog, link, form logic
     fonts/fonts.ts                    the two next/font definitions
     reveal/reveal.tsx                 client: fades a block up when it scrolls into view
-    scripts/                          tag manager + noscript
-  constants/                          contact.ts, site-links.ts, site-metadata.ts
+    scripts/                          tag manager + noscript, schema.tsx (JSON-LD)
+    wg/                               site constants, structured data, CMS data readers (blog, services)
+  constants/                          pages.ts (THE PAGE REGISTRY: sitemap, llms.txt, menus, footer), contact.ts, site-metadata.ts
   (payload)/                          the CMS admin (not ours to restructure)
-  utils/get-meta.ts                   metadata helper used by every page
-src/components/                       wg/ (constants, structured data, CMS data readers, WaIcon), scripts/schema.tsx, ui/ (the shared calendar)
-src/lib/                              utils.ts (cn), revalidate.ts
+src/lib/                              utils.ts (cn), get-meta.ts (metadata helper used by every page), revalidate.ts
+scripts/                              check-pages, check-patterns, audit-site (all run by `yarn verify`)
 tailwind.config.js                    all design tokens
 design-system/                        these docs
 ```
@@ -66,7 +66,8 @@ design-system/                        these docs
 | **Shared UI is `src/app/components/<name>/<name>.tsx`**, one folder per component, a sub-folder for variants (`header/desktop/`, `header/mobile/`). Import by path: `@/app/components/header/header`. | Zoona's layout. Easy to find, easy to delete. |
 | **Primitives are `src/app/components/ui/<name>.tsx`** (shadcn, flat, one file per component). Pages, sections and features import **only from these files**, never from `@radix-ui/*`, and a primitive is never rebuilt by hand. A new one is added with `npx shadcn@latest add <name>` and then themed in its file. `components.json` points `ui` here, so the CLI writes to the right place; **after every CLI run, check `tailwind.config.js`** (the CLI reformats it and drops the opening quote of font names that contain spaces) and run prettier on the new files. | One place to theme, one place to read. Keeps Radix out of pages and the App Router shape untouched (`ui/` files with hooks carry `'use client'`; the server components that import them stay server). |
 | **Barrels (`index.ts`) are allowed** at `components/sections/`, `_<page>/components/` and a component folder with several exports (`button/`), where everything exported is used together. | Matches Zoona. Do not make a barrel over a folder of unrelated client components. |
-| Constants shared by several components (`contact.ts`, `site-links.ts`) go in `src/app/constants/`. Constants only one component uses live beside it (`header/constants.ts`). | Zoona's `header/constants.ts` and `src/app/constants/`. |
+| **Every static page has one entry in `src/app/constants/pages.ts`** (path, name, menu, llms.txt note). The sitemap, `/llms.txt`, the header, the phone menu and the footer read it; `yarn check:pages` fails when a page folder has no entry. | A new page used to need four hand edits, and one was always missed. |
+| Constants shared by several components (`contact.ts`, `pages.ts`) go in `src/app/constants/`. Constants only one component uses live beside it (`header/constants.ts`). | Zoona's `header/constants.ts` and `src/app/constants/`. |
 | Use the `@/` alias for `src/`. Use relative imports only inside the same component or page folder. | Stable paths when files move. |
 | **Never import from another route's `_page/` folder.** If a second route needs a widget, move it to `src/app/components/`. | Do not copy components between pages. |
 

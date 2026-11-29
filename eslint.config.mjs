@@ -52,7 +52,6 @@ const eslintConfig = [
       'src/app/(frontend)/academy/**/*.{ts,tsx}',
       'src/app/(frontend)/services/**/*.{ts,tsx}',
       'src/app/(frontend)/not-found.tsx',
-      'src/payload-components/richtext/block-convertor.tsx',
       'src/app/components/{header,footer,enquiry,pattern,contact-band,band,faq-list,page-hero,form-dialog}/**/*.{ts,tsx}',
       'src/app/components/breadcrumb/page-breadcrumb.tsx',
     ],

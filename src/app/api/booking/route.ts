@@ -14,10 +14,17 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ message: 'Invalid request' }, { status: 400 });
   }
-  const field = (key: string) => (typeof body[key] === 'string' ? (body[key] as string).trim().slice(0, 200) : '');
-  const name = field('name'), email = field('email'), date = field('date'), time = field('time');
+  const field = (key: string) =>
+    typeof body[key] === 'string' ? (body[key] as string).trim().slice(0, 200) : '';
+  const name = field('name'),
+    email = field('email'),
+    date = field('date'),
+    time = field('time');
   if (!name || !EMAIL.test(email) || !date || !time) {
-    return Response.json({ message: 'Name, a valid email, date and time are required' }, { status: 400 });
+    return Response.json(
+      { message: 'Name, a valid email, date and time are required' },
+      { status: 400 },
+    );
   }
   try {
     const payload = await getPayload({ config });

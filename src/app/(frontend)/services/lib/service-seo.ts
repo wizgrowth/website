@@ -1,5 +1,5 @@
-import { getMeta } from '@/app/utils/get-meta';
-import { breadcrumbSchema, faqSchema, fromMeta, getService, schemaList } from '@/components/wg';
+import { getMeta } from '@/lib/get-meta';
+import { breadcrumbSchema, faqSchema, fromMeta, getService, schemaList } from '@/app/components/wg';
 
 /** What a service detail page says about itself to search engines. One per page, in its `constants/`. */
 export type ServicePageSeo = {

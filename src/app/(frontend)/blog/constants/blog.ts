@@ -1,4 +1,4 @@
-import { CANONICAL_ORIGIN, ORG_ID } from '@/components/wg/constants';
+import { CANONICAL_ORIGIN, ORG_ID } from '@/app/components/wg/constants';
 
 /** Used when the `blog-home` global in the CMS has no SEO title or description of its own. */
 export const BLOG_META = {

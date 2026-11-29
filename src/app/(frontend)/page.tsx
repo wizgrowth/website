@@ -1,10 +1,24 @@
 import { cache } from 'react';
 import { getPayload } from 'payload';
 import config from '@payload-config';
-import { getMeta } from '@/app/utils/get-meta';
-import { Schema } from '@/components/scripts/schema';
-import { ORGANIZATION_SCHEMA, WEBSITE_SCHEMA, faqSchema, fromMeta, schemaList } from '@/components/wg';
-import { Academy, Approach, Closing, Expertise, Faq, Hero, Statement } from './_homepage/components';
+import { getMeta } from '@/lib/get-meta';
+import { Schema } from '@/app/components/scripts/schema';
+import {
+  ORGANIZATION_SCHEMA,
+  WEBSITE_SCHEMA,
+  faqSchema,
+  fromMeta,
+  schemaList,
+} from '@/app/components/wg';
+import {
+  Academy,
+  Approach,
+  Closing,
+  Expertise,
+  Faq,
+  Hero,
+  Statement,
+} from './_homepage/components';
 import { HOME_FAQS } from './_homepage/constants/faqs';
 
 // Nothing on this page comes from the CMS except its SEO fields; the hourly window

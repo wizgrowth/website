@@ -1,5 +1,5 @@
-import { getMeta, type MetaData } from '@/app/utils/get-meta';
-import { breadcrumbSchema, fromMeta, schemaList } from '@/components/wg';
+import { getMeta, type MetaData } from '@/lib/get-meta';
+import { breadcrumbSchema, fromMeta, schemaList } from '@/app/components/wg';
 
 /** What an academy page says about itself to search engines. One per page, in its `constants/`. */
 export type AcademyPageSeo = {

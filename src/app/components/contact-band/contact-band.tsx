@@ -3,7 +3,7 @@ import { WhatsAppIcon } from '@/app/components/icons/whatsapp-icon';
 import { buttonVariants } from '@/app/components/ui/button';
 import { Card, cardVariants } from '@/app/components/ui/card';
 import { EMAIL, EMAIL_HREF, PHONE_DISPLAY, PHONE_HREF } from '@/app/constants/contact';
-import { WA_GROWTH } from '@/components/wg/constants';
+import { WA_GROWTH } from '@/app/components/wg/constants';
 import { cn } from '@/lib/utils';
 
 type Action = {

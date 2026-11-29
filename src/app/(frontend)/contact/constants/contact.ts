@@ -1,5 +1,5 @@
 import type { Crumb } from '@/app/components/breadcrumb/page-breadcrumb';
-import { CANONICAL_ORIGIN, CONTACT, ORG_ID, WA_BOOK_CALL } from '@/components/wg/constants';
+import { CANONICAL_ORIGIN, CONTACT, ORG_ID, WA_BOOK_CALL } from '@/app/components/wg/constants';
 
 /** Used when the contact global in the CMS has no SEO title or description of its own. */
 export const CONTACT_META = {

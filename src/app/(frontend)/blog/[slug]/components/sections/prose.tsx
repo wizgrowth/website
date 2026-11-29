@@ -10,7 +10,7 @@ import {
   AccordionTrigger,
 } from '@/app/components/ui/accordion';
 import { Card } from '@/app/components/ui/card';
-import { RichTextConverterComponent } from '@/payload-components/richtext/richtext-convertor';
+import { RichTextConverterComponent } from '../richtext/richtext-convertor';
 import type { BlogInner } from '@/payload-types';
 import { EnquiryButton } from '../../../components/enquiry-button';
 import { offerFor } from '../../../constants/offers';

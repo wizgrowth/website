@@ -1,9 +1,9 @@
 import { cache } from 'react';
 import { getPayload } from 'payload';
 import config from '@payload-config';
-import { getMeta } from '@/app/utils/get-meta';
-import { Schema } from '@/components/scripts/schema';
-import { breadcrumbSchema, fromMeta, schemaList } from '@/components/wg';
+import { getMeta } from '@/lib/get-meta';
+import { Schema } from '@/app/components/scripts/schema';
+import { breadcrumbSchema, fromMeta, schemaList } from '@/app/components/wg';
 import { Chooser, Closing, Hero, Principle, Services, System } from './components';
 import { HUB_META, HUB_PATH, HUB_SCHEMA } from './constants/hub';
 

@@ -25,8 +25,8 @@ The root layout renders these; a page never does. See `src/app/(frontend)/layout
 | `WhatsAppIcon` | `icons/whatsapp-icon.tsx` | **The site's one WhatsApp logo**: the official glyph (a speech bubble with a handset) from Simple Icons (CC0). Solid, `fill-current`, `aria-hidden`, `size-5` by default (`className` to resize or recolour). Used by the floating button, the footer's social buttons, the enquiry dialog's "Send on WhatsApp" button and the closing card; the old `WaIcon` (unmigrated pages and the blog's blocks) wraps it. **Never draw WhatsApp, or any brand logo, by hand.** |
 | `fonts/fonts.ts` | | `newsreader` (`--ff-body`, the serif), `inter` (`--ff-sans`), `albertSans` (`--ff-display`, only for pages not yet moved). The layout puts all three variables on `<body>`. |
 | `scripts/` | | `GoogleTag`, `GoogleTagDataLayer`, `NoScripts`. |
-| `constants/contact.ts` | | `PHONE_DISPLAY`, `PHONE_HREF`, `EMAIL`, `EMAIL_HREF` (re-exported from `@/components/wg/constants`), `whatsappUrl(text)`, `WHATSAPP_HELLO_URL`. **Do not hard-code contact details elsewhere.** |
-| `constants/site-links.ts` | | `AGENCY_LINKS`, `ACADEMY_LINKS` (`href`, `title`, `blurb`). One list feeds the header, the phone menu and the footer. |
+| `constants/contact.ts` | | `PHONE_DISPLAY`, `PHONE_HREF`, `EMAIL`, `EMAIL_HREF` (re-exported from `@/app/components/wg/constants`), `whatsappUrl(text)`, `WHATSAPP_HELLO_URL`. **Do not hard-code contact details elsewhere.** |
+| `constants/pages.ts` | | **The page registry**: every static page once (`path`, `name`, its `menu` group, icon and blurb, its `/llms.txt` note). `menuLinks('agency' \| 'academy' \| 'nav')` feeds the header, the phone menu and the footer; the sitemap and `/llms.txt` read `PAGES`. A new page gets an entry here (`yarn check:pages` fails without one). |
 | `constants/site-metadata.ts` | | `SITE_METADATA`: verification tags, `metadataBase`, title template, robots, Open Graph. Both root layouts export it. **Never delete the verification tags.** |
 
 ### Enquiry (`src/app/components/enquiry/`)

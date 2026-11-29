@@ -1,4 +1,4 @@
-import { CONTACT } from '@/components/wg/constants';
+import { CONTACT } from '@/app/components/wg/constants';
 
 // Contact details used by the site chrome and the enquiry. The phone and email
 // come from the one place the rest of the site already reads them.
@@ -19,4 +19,6 @@ export function whatsappUrl(text: string) {
   return url.href;
 }
 
-export const WHATSAPP_HELLO_URL = whatsappUrl('Hi WizGrowth — I’d like to talk about growing my business.');
+export const WHATSAPP_HELLO_URL = whatsappUrl(
+  'Hi WizGrowth — I’d like to talk about growing my business.',
+);

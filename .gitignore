@@ -41,3 +41,7 @@ next-env.d.ts
 .env
 
 /media
+
+# per-machine tool state: Hallmark's run log, and each person's own Claude Code settings
+/.hallmark/
+/.claude/settings.local.json

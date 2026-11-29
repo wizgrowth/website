@@ -47,40 +47,6 @@ export type ArticleFaqs =
     }[]
   | null;
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ServiceSteps".
- */
-export type ServiceSteps =
-  | {
-      label: string;
-      text: string;
-      id?: string | null;
-    }[]
-  | null;
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ServiceIncludes".
- */
-export type ServiceIncludes =
-  | {
-      item: string;
-      id?: string | null;
-    }[]
-  | null;
-/**
- * Shown as boxes at the foot of the page and used for FAQPage schema.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ServiceFaqs".
- */
-export type ServiceFaqs =
-  | {
-      question: string;
-      answer: string;
-      id?: string | null;
-    }[]
-  | null;
-/**
  * Supported timezones in IANA format.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -474,52 +440,13 @@ export interface BlogInner {
 export interface ServicePage {
   id: number;
   /**
-   * Short label used in the services grid, nav and footer.
+   * The name of the service, shown in this admin panel only.
    */
   name: string;
   /**
-   * The URL segment, e.g. "seo" becomes /services/seo/.
+   * Links this document to its page. Two pages were renamed and keep their old slug: "ai-citations" is /services/ai-search-visibility/ and "performance-marketing" is /services/demand-generation/.
    */
   slug: string;
-  /**
-   * Lower numbers appear first in the services grid.
-   */
-  order?: number | null;
-  /**
-   * The page heading, without the highlighted words.
-   */
-  h1: string;
-  /**
-   * The closing words of the headline, shown in the accent colour.
-   */
-  h1Accent?: string | null;
-  /**
-   * The standfirst under the headline.
-   */
-  lead?: string | null;
-  /**
-   * The summary shown on the /services/ grid.
-   */
-  card?: string | null;
-  cardCta?: string | null;
-  steps?: ServiceSteps;
-  includes?: ServiceIncludes;
-  honesty?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  faqs?: ServiceFaqs;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -999,16 +926,6 @@ export interface ArticleFaqsSelect<T extends boolean = true> {
 export interface ServicePagesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
-  order?: T;
-  h1?: T;
-  h1Accent?: T;
-  lead?: T;
-  card?: T;
-  cardCta?: T;
-  steps?: T | ServiceStepsSelect<T>;
-  includes?: T | ServiceIncludesSelect<T>;
-  honesty?: T;
-  faqs?: T | ServiceFaqsSelect<T>;
   meta?:
     | T
     | {
@@ -1031,32 +948,6 @@ export interface ServicePagesSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ServiceSteps_select".
- */
-export interface ServiceStepsSelect<T extends boolean = true> {
-  label?: T;
-  text?: T;
-  id?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ServiceIncludes_select".
- */
-export interface ServiceIncludesSelect<T extends boolean = true> {
-  item?: T;
-  id?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ServiceFaqs_select".
- */
-export interface ServiceFaqsSelect<T extends boolean = true> {
-  question?: T;
-  answer?: T;
-  id?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1174,7 +1065,6 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface Contact {
   id: number;
-  Title: string;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1213,7 +1103,6 @@ export interface Contact {
  */
 export interface Homepage {
   id: number;
-  Title: string;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1252,7 +1141,6 @@ export interface Homepage {
  */
 export interface Service {
   id: number;
-  Title: string;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1291,7 +1179,6 @@ export interface Service {
  */
 export interface BlogHome {
   id: number;
-  title: string;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1330,7 +1217,6 @@ export interface BlogHome {
  */
 export interface Academy {
   id: number;
-  Title: string;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1368,7 +1254,6 @@ export interface Academy {
  * via the `definition` "contact_select".
  */
 export interface ContactSelect<T extends boolean = true> {
-  Title?: T;
   meta?:
     | T
     | {
@@ -1398,7 +1283,6 @@ export interface ContactSelect<T extends boolean = true> {
  * via the `definition` "homepage_select".
  */
 export interface HomepageSelect<T extends boolean = true> {
-  Title?: T;
   meta?:
     | T
     | {
@@ -1428,7 +1312,6 @@ export interface HomepageSelect<T extends boolean = true> {
  * via the `definition` "services_select".
  */
 export interface ServicesSelect<T extends boolean = true> {
-  Title?: T;
   meta?:
     | T
     | {
@@ -1458,7 +1341,6 @@ export interface ServicesSelect<T extends boolean = true> {
  * via the `definition` "blog-home_select".
  */
 export interface BlogHomeSelect<T extends boolean = true> {
-  title?: T;
   meta?:
     | T
     | {
@@ -1488,7 +1370,6 @@ export interface BlogHomeSelect<T extends boolean = true> {
  * via the `definition` "academy_select".
  */
 export interface AcademySelect<T extends boolean = true> {
-  Title?: T;
   meta?:
     | T
     | {

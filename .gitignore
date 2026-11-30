@@ -42,6 +42,10 @@ next-env.d.ts
 
 /media
 
-# per-machine tool state: Hallmark's run log, and each person's own Claude Code settings
+# per-machine tool state: Hallmark's run log, each person's own Claude Code settings, the browser
+# tool's screenshots, and the sample-article seed's scratch files
 /.hallmark/
 /.claude/settings.local.json
+/.playwright-mcp/
+/.seed-images/
+/.seed-blog.ts

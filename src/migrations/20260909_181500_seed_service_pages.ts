@@ -1,55 +1,14 @@
-import { MigrateUpArgs, MigrateDownArgs } from '@payloadcms/db-postgres'
+import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
-// Seeds the seven service pages. Content is written through the Local API
-// rather than raw SQL so the array tables, ordering and richtext shape are
-// produced by Payload itself. Everything here is editable in the admin panel
-// afterwards; this only creates pages that do not already exist.
-
-type Run = { text: string; italic?: boolean; href?: string }
-
-const txt = (text: string, italic?: boolean) => ({
-  type: 'text',
-  version: 1,
-  detail: 0,
-  format: italic ? 2 : 0,
-  mode: 'normal',
-  style: '',
-  text,
-})
-
-const run = (r: Run) =>
-  r.href
-    ? {
-        type: 'link',
-        version: 3,
-        direction: 'ltr',
-        format: '',
-        indent: 0,
-        fields: { linkType: 'custom', url: r.href, newTab: false },
-        children: [txt(r.text)],
-      }
-    : txt(r.text, r.italic)
-
-const para = (runs: Run[]) => ({
-  type: 'paragraph',
-  version: 1,
-  direction: 'ltr',
-  format: '',
-  indent: 0,
-  textFormat: 0,
-  children: runs.map(run),
-})
-
-const richText = (paras: Run[][]) => ({
-  root: {
-    type: 'root',
-    version: 1,
-    direction: 'ltr',
-    format: '',
-    indent: 0,
-    children: paras.map(para),
-  },
-})
+// Seeds the seven service pages, on a database that does not have them yet (production ran this on
+// 2026-09-09; it now matters only to a fresh database: CI, a new laptop).
+//
+// Rewritten on 2026-11-30 as plain SQL. It used to go through the Local API, which writes with the
+// CURRENT collection config, so once later migrations removed fields (20261129_191251) it tried to
+// insert a row without "h1" into the table as it stood here, where "h1" is still NOT NULL, and every
+// fresh database failed. A data migration must write against the schema of its own point in history.
+// Only the columns that survive (name, slug, the SEO title and description) and the NOT NULL "h1"
+// are written; the rest of the old content (steps, inclusions, FAQs) was dropped later anyway.
 
 const SERVICES = [
   {
@@ -341,50 +300,17 @@ const SERVICES = [
   },
 ] as const
 
-export async function up({ payload }: MigrateUpArgs): Promise<void> {
+export async function up({ db }: MigrateUpArgs): Promise<void> {
   for (const s of SERVICES) {
-    const existing = await payload.find({
-      collection: 'servicePages',
-      where: { slug: { equals: s.slug } },
-      limit: 1,
-      overrideAccess: true,
-    })
-
-    if (existing.docs.length > 0) {
-      payload.logger.info(`servicePages: ${s.slug} already exists, skipping`)
-      continue
-    }
-
-    await payload.create({
-      collection: 'servicePages',
-      overrideAccess: true,
-      data: {
-        name: s.name,
-        slug: s.slug,
-        order: s.order,
-        h1: s.h1,
-        h1Accent: s.h1Accent,
-        lead: s.lead,
-        card: s.card,
-        cardCta: s.cardCta,
-        steps: s.steps.map(([label, text]) => ({ label, text })),
-        includes: s.includes.map((item) => ({ item })),
-        honesty: richText(s.honesty as unknown as Run[][]),
-        faqs: s.faqs.map(([question, answer]) => ({ question, answer })),
-        meta: { title: s.metaTitle, description: s.metaDescription },
-      } as never,
-    })
-
-    payload.logger.info(`servicePages: created ${s.slug}`)
+    await db.execute(sql`
+      INSERT INTO "service_pages" ("name", "slug", "order", "h1", "meta_title", "meta_description")
+      VALUES (${s.name}, ${s.slug}, ${s.order}, ${s.h1}, ${s.metaTitle}, ${s.metaDescription})
+      ON CONFLICT ("slug") DO NOTHING`)
   }
 }
 
-export async function down({ payload }: MigrateDownArgs): Promise<void> {
+export async function down({ db }: MigrateDownArgs): Promise<void> {
   for (const s of SERVICES) {
-    await payload.delete({
-      collection: 'servicePages',
-      where: { slug: { equals: s.slug } },
-      overrideAccess: true,
-    })
+    await db.execute(sql`DELETE FROM "service_pages" WHERE "slug" = ${s.slug}`)
   }
 }

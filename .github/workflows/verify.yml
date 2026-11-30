@@ -1,0 +1,59 @@
+# The `verify` check on every pull request into main (ARCHITECTURE.md, "Checks"). Branch protection
+# requires it. It runs on a throwaway Postgres that starts empty, so every migration is replayed from
+# the first one: a migration that only works on production's data fails here, not in the deploy.
+name: verify
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: wizgrowth_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URI: postgres://postgres:postgres@127.0.0.1:5432/wizgrowth_ci
+      PAYLOAD_SECRET: ci-only-not-a-secret
+      # Uploads on local disk (the S3 plugin off) and no revalidation requests.
+      ISLOCALHOST: 'true'
+      NEXT_PUBLIC_SITE_DOMAIN: https://www.wizgrowth.com
+      REVALIDATION_SECRET: ''
+      CHROME: /usr/bin/google-chrome
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+
+      - run: yarn install --frozen-lockfile
+
+      - name: Locked paths and migrations
+        run: node scripts/check-locks.mjs --base origin/${{ github.base_ref }} --author ${{ github.event.pull_request.user.login }}
+
+      - name: yarn verify
+        run: yarn verify

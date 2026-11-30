@@ -20,9 +20,14 @@ Each rule is short and checkable. Its reason follows the dash.
 
 ```
 ARCHITECTURE.md DESIGN.md CLAUDE.md   the rules (owner only)
-design-system/            design docs, page notes, changelog.md; tools/ holds the design audit
+.claude/                  agents/ (the team, section 13), skills/ (setup and the Next.js and React skills), settings.json
+.github/workflows/        verify.yml: the `verify` check on every pull request
+.mcp.json                 the Playwright browser tool
+docs/agents/              how Matt Pocock's skills use this repo (GitHub Issues, triage labels)
+design-system/            design docs, page notes, changelog.md; tools/ holds the design audit and the blog seed
 design/                   old design hand-off files (reference only, never built)
-scripts/                  check-pages, check-patterns, check-tokens, audit-site: run by `yarn verify`
+scripts/                  the checks run by `yarn verify` (check-pages, -patterns, -tokens, audit-site), check-locks (CI),
+                          doctor (health check), plugin-skill (loads a plugin skill), seed-local (sample articles)
 public/                   static files: logo.png, home/, images/, photos
 src/
   payload.config.ts       the CMS: collections, globals, plugins (SEO, MCP, S3), Postgres
@@ -70,7 +75,7 @@ next.config.mjs vercel.json tailwind.config.js eslint.config.mjs tsconfig.json c
 - About, work, the three course pages and marketing-consultation (`cmsSlug: null`) have no CMS record. Their title and description come from `constants/`.
 - The blog index is static (its text is in `blog/constants/`) but lists articles from the CMS.
 - Add a CMS field only in the same pull request as the code that reads it. — A field nothing reads changes nothing on the site.
-- To classify a request, ask: will editors add more pages of this kind without a developer? Yes means dynamic: plan it with the owner, because a new collection needs owner-only edits (section 6). No means static.
+- To classify a request, ask: will editors add more pages of this kind without a developer? Yes means dynamic: it needs a new collection, which is the owner's (section 6). No means static.
 
 ## 4. A page's anatomy
 
@@ -147,9 +152,9 @@ The SEO plugin adds the SEO tab to `blogInner`, `servicePages` and the five glob
 - A new collection or global needs an entry in `RESOURCES` (`src/access/permissions.ts`). That file is the owner's, and the entry adds permission columns to `users`, so the owner adds it.
 - Any field on a public collection is readable by anyone through the API. Never put personal data there. — Staff emails were public until 2026-11-28.
 
-**Change the schema.** The team may only add: new collections, globals and fields. Dropping, renaming or retyping a field, and anything touching `users`, roles, `src/access/` or plugin settings, is the owner's.
+**Change the schema.** The team may add fields to the existing collections and globals. A new collection or global is the owner's (it needs a `RESOURCES` entry in `src/access/permissions.ts` and a line in `src/payload.config.ts`, both locked); so is dropping, renaming or retyping a field, and anything touching `users`, roles, `src/access/` or plugin settings. The `verify` check fails a pull request from anyone else whose new migration drops, renames or retypes.
 
-1. Edit the config in `src/collections/` or `src/globals/`. For a new collection: a new file, exported from `index.ts`, added to `collections` in `src/payload.config.ts` (a global goes in `globals`). Ask the owner for its `RESOURCES` entry, and for an SEO-plugin entry if it needs an SEO tab.
+1. Edit the config in `src/collections/` or `src/globals/`.
 2. Run `yarn payload migrate:create <name>`. It writes `src/migrations/<timestamp>_<name>.ts` and `.json` and adds them to `src/migrations/index.ts`.
 3. Read the generated `up()`. It may only create and add. Any `DROP`, `RENAME` or type change: stop, it is the owner's.
 4. Run `yarn payload migrate` to apply it to your local database.
@@ -219,6 +224,10 @@ Run `yarn verify` before every pull request. It runs these steps in order and st
 - The audit opens registry pages only. To check an article, run `node scripts/audit-site.mjs --paths /blog/<slug>/` after a build.
 - Fix the cause of a failure; never silence a check. Add no `eslint-disable` for the type rule (the logo is the one exception) and never edit `scripts/` or the `SHARED` list in `check-patterns.mjs`. — The checks are the owner's guardrails.
 
+**On GitHub.** The `verify` workflow (`.github/workflows/verify.yml`) runs on every pull request into `main`: first `scripts/check-locks.mjs` (the locked paths below, and that a new migration only adds; the owner's pull requests pass), then `yarn verify` on a Postgres that starts empty, so every migration replays from the first. A migration that writes data must therefore work on the schema of its own moment in history: use SQL in it, never the Local API, which writes with today's config (`20260909_181500_seed_service_pages` broke every fresh database that way until 2026-11-30).
+
+**Two required checks** guard `main`: `verify`, and `design-review`, the status Faceman records on the exact commit he approved (`gh api repos/wizgrowth/website/statuses/<sha> -f state=success -f context=design-review`). A new commit has no `design-review` until it is reviewed again.
+
 ## 9. Deploy
 
 - `vercel.json` deploys `main` only (`"**": false, "main": true`). A branch push builds nothing; there are no preview deployments. — Previews have no database, and giving them production's would run migrations on it.
@@ -249,26 +258,28 @@ Run `yarn verify` before every pull request. It runs these steps in order and st
 
 ## 11. Locked paths (owner only)
 
-A check will enforce this list later. Until then, do not change these paths; ask the owner.
+Only the owner changes these. `scripts/check-locks.mjs` enforces the list on every pull request (its `LOCKED` list must match this table), and on the marketer's machine the deny rules in `.claude/settings.local.json` stop the agents editing them. When a request needs one, stop and ask the owner.
 
 | Path | Why it is locked |
 |---|---|
-| `ARCHITECTURE.md`, `DESIGN.md`, `CLAUDE.md` | the rules themselves |
+| `ARCHITECTURE.md`, `DESIGN.md`, `CLAUDE.md`, `docs/agents/` | the rules themselves, and the plugin's settings |
 | `src/app/components/ui/` | the themed shadcn primitives every page uses |
-| `src/app/components/pattern/` | the signature patterns. Adding a new kind is allowed ([DESIGN.md](DESIGN.md)): add it to `PatternKind`, its default size and its drawing in `geometric-pattern.tsx`, and change no existing kind |
+| `src/app/components/pattern/` | the signature patterns. Adding a new kind is allowed ([DESIGN.md](DESIGN.md)): add its name, default size and drawing to `geometric-pattern.tsx` and change no existing line (the check allows a pure addition to that one file) |
 | `tailwind.config.js` | every design token |
 | `src/app/(frontend)/global.css` | the theme variables |
 | `eslint.config.mjs` | the lint and type rules |
 | `scripts/`, `design-system/tools/` | the checks and the design audit |
 | `vercel.json` | what deploys, and when |
-| `.github/` | CI (none exists today; creating it is the owner's call) |
-| `.claude/` (except your own `settings.local.json`), `.agents/`, `skills-lock.json` | the agents, their project settings and skills |
+| `.github/` | the `verify` workflow |
+| `.claude/` (except your own `settings.local.json`), `.agents/`, `skills-lock.json`, `.mcp.json` | the agents, their settings, skills and browser tool |
 | `src/access/`, `src/collections/Users.ts` | who may do what in the CMS, and sign-in for everyone |
-| `src/payload.config.ts` | access, plugins (SEO, MCP, S3) and the database. Adding a collection or global to its lists is allowed |
+| `src/payload.config.ts` | the collections and globals, access, plugins (SEO, MCP, S3) and the database |
 | `src/app/(payload)/custom.scss` | the admin panel's own styling |
 | `package.json`, `yarn.lock` | dependencies, scripts (`yarn verify` is a guardrail) and the Node version |
 | `next.config.mjs` | redirects, security headers, the image allow-list |
+| `tsconfig.json`, `postcss.config.js`, `components.json`, `.prettierrc.json`, `.prettierignore`, `.gitignore` | the build and tool settings |
 | `src/app/icon.svg`, `favicon.ico`, `apple-icon.png`, `opengraph-image.png`, `public/logo.png` | the brand mark ([DESIGN.md](DESIGN.md)) |
+| existing files in `src/migrations/` (not `index.ts`) | migrations are history: production has run them |
 
 ## 12. Do not
 
@@ -284,3 +295,21 @@ A check will enforce this list later. Until then, do not change these paths; ask
 - Do not change `PAYLOAD_SECRET`, the `users` slug or its auth settings. — It signs everyone out.
 - Do not rely on a generated migration's `down()` to undo it. — On Postgres it has failed (2026-11-28).
 - Do not write a file through a shell redirect or heredoc whose path comes from a variable; use the Write and Edit tools. — An agent once overwrote the services hub's `page.tsx` that way.
+
+## 13. The agent team
+
+The marketer works through four Claude Code agents, defined in `.claude/agents/`. On her machine every session in this folder starts as **Hannibal** (`"agent": "hannibal"` in her `.claude/settings.local.json`, which `/setup` writes); the owner's sessions are plain Claude Code.
+
+| Agent | Does | Never |
+|---|---|---|
+| `hannibal` (the main session) | talks with her, grills, plans, routes, final review, asks her okay | edits code |
+| `faceman` | designs (a comment on the spec issue) and reviews (Faceman's checklist; records `design-review`) | edits files |
+| `murdock` | builds a ticket or a brief, runs `yarn verify`, commits | pushes, touches locked paths |
+| `baracus` | branches, pushes, opens and merges the pull request, watches the deploy, reverts | edits files, touches `main` directly |
+
+- **The flow** is in `hannibal.md`: health check, one requirement on a fresh branch, grill, then spec (a GitHub issue), Faceman's design, tickets (issues), Murdock per ticket, push, Faceman's review, Hannibal's review, her check on `http://wizgrowth.localhost:1355`, and on her okay Baracus ships. A text or link change skips the spec and tickets.
+- **Matt Pocock's skills** (plugin `mattpocock-skills@claude-plugins-official`): `grilling` is loaded as a skill; `to-spec`, `to-tickets` and `implement` can only be started by a person, so the agents load them with `node scripts/plugin-skill.mjs <skill>`, which prints the installed version. Their settings for this repo are in `docs/agents/` (GitHub Issues, the default triage labels).
+- **The browser**: Playwright MCP, pinned in `.mcp.json` (headless Chrome), for Faceman's reviews.
+- **Her machine** is prepared by `/setup` (`.claude/skills/setup/`): Homebrew, Node 24, Yarn 1, `gh`, Postgres 18, Chrome, the database (`yarn seed:local` adds five sample articles), her GitHub sign-in with a token limited to this repository, and her local settings. `node scripts/doctor.mjs` checks all of it; Hannibal runs it at the start of every session.
+- **Her local settings** (`.claude/skills/setup/settings.local.json`, copied by `/setup`): the deny rules for the locked paths, no force-push or push to `main`, and `ask` on `gh pr merge` so the merge waits for her click. Bypass mode is off.
+- **Escalation**: anything in owner territory, Hannibal tells her "This needs the owner's approval: …" and she tells the owner.

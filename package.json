@@ -17,6 +17,7 @@
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
+    "seed:local": "node scripts/seed-local.mjs",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "typecheck": "tsc --noEmit",
     "verify": "yarn typecheck && yarn lint && yarn format:check && yarn check:pages && yarn check:patterns && yarn check:tokens && yarn build && yarn audit:design"

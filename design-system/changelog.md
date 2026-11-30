@@ -4,6 +4,29 @@ Newest first. One entry per change: **what**, **why**, **follow next time**. Add
 
 ---
 
+## 2026-11-30 (the agent team: Hannibal, Faceman, Murdock, Baracus; `/setup`; the `verify` check)
+
+Step 3 before the marketer works on the site. No page looks different.
+
+**What**
+
+- **Four agents** in `.claude/agents/`, all on Sonnet at extra-high effort: `hannibal` (the main session on her machine: talks with her, grills, plans, routes, reviews, asks her okay), `faceman` (designs on the spec issue, reviews with his checklist and records `design-review` on the commit), `murdock` (builds a ticket or brief, runs `yarn verify`, commits), `baracus` (branches, pushes, opens and merges the pull request, watches the deploy, reverts). The flow is in `hannibal.md`; ARCHITECTURE.md section 13 summarises it.
+- **Matt Pocock's skills** set up for this repo (`docs/agents/`, the `## Agent skills` block in CLAUDE.md): specs and tickets are GitHub issues; the five triage labels were created on GitHub. `to-spec`, `to-tickets` and `implement` can only be started by a person, so the agents load them with `node scripts/plugin-skill.mjs <skill>` (prints the installed version's instructions). The plugin is enabled in `.claude/settings.json`.
+- **Playwright MCP** (`.mcp.json`, pinned 0.0.85, headless Chrome) for Faceman's reviews.
+- **`/setup`** (`.claude/skills/setup/`) prepares her Mac in twelve checked steps: Homebrew (she pastes one line), Node 24, Yarn 1, `gh`, Postgres 18, Chrome, the database, `.env` (generated, the secret never shown), migrations, five sample articles (`yarn seed:local`, the existing local-only blog seed), her GitHub sign-in with a token limited to this repository (she pastes it in Terminal, never in the chat), her commit name, the plugin, her local settings (Hannibal as the main session, deny rules on the locked paths, `ask` on the merge, bypass mode off) and the dev server. The seed replaces the plan's "copy the live site's content": it is how the owner's own local database works, and the real articles are edited on the live site anyway.
+- **`node scripts/doctor.mjs`**: the health check Hannibal runs at the start of every session (tools, sign-in, plugin, local database, `main` level with `origin`, the dev server).
+- **The `verify` check** (`.github/workflows/verify.yml`) on every pull request into `main`: `scripts/check-locks.mjs` (locked paths and destructive migrations, except in the owner's pull requests), then `yarn verify` on a Postgres that starts empty.
+- **A fresh database could not be built** (found by the first empty-database run): the 2026-09-09 migration that seeds the service pages wrote through Payload's Local API, which uses today's config; since the unused fields were removed it inserted a row without `h1` into a table where `h1` was still required. It now inserts with SQL against the table as it stood (name, slug, the SEO title and description). Production, which ran it in September, is unaffected. All 19 migrations now replay from scratch, and the build and the design audit pass on the empty database.
+- ARCHITECTURE.md: a new collection or global is the owner's (it needs the locked `RESOURCES` entry); the locked list gains `docs/agents/`, `.mcp.json`, the tool settings files and existing migrations, and matches `check-locks.mjs`; section 13 describes the team. `.env.example` lists every variable with what it is for.
+
+**Follow next time**
+
+- **A data migration writes with SQL, never the Local API** (it must work on the schema of its own moment). The `verify` check replays every migration from empty, so it will catch the next one.
+- **Change the locked list in both places**: ARCHITECTURE.md section 11 and `LOCKED` in `scripts/check-locks.mjs` (and the deny rules in `.claude/skills/setup/settings.local.json`).
+- **To switch an agent's model**, change `model` (and `effort`) in its file: the owner's call, if Sonnet falls short use `opus` with `effort: high`.
+
+---
+
 ## 2026-11-30 (DESIGN.md, ARCHITECTURE.md and CLAUDE.md: the rules move to the root)
 
 Step 2 before the marketer's agent team. No page looks different.

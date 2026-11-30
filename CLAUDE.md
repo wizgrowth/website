@@ -16,3 +16,17 @@ The WizGrowth site and its CMS: Next.js 16 (App Router), React 19, Tailwind 3, P
 - **Secrets stay in `.env`.** Payload and Next load it; never print, copy or commit a value from it. The repo is public.
 - **A dev server someone else started is theirs:** use its address, leave it running.
 - **Lessons go in the repo.** A change that settles a rule adds an entry at the top of `design-system/changelog.md` (what, why, follow next time) and updates the page's doc in `design-system/pages/`.
+
+## Agent skills
+
+### Issue tracker
+
+Specs and tickets are GitHub issues in `wizgrowth/website`, through `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: a root `GLOSSARY.md` and `docs/adr/` when they exist. See `docs/agents/domain.md`.

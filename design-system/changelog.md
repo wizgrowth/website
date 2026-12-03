@@ -4,6 +4,20 @@ Newest first. One entry per change: **what**, **why**, **follow next time**. Add
 
 ---
 
+## 2026-12-03 (her deny rules: `Edit` only)
+
+**What**
+
+- `.claude/skills/setup/settings.local.json` loses its `Write(...)` deny rules. Claude Code's docs: an `Edit(path)` rule covers every built-in tool that changes files (Edit, Write, NotebookEdit), while a `Write(path)` rule matches nothing. The locked paths were already blocked by the `Edit` rules; nothing she can do changes.
+- Checked against the docs on the same day: the `agent` setting is valid in `settings.local.json` and gives the main session Hannibal's prompt, model and tools; a leading `/` in a rule means the folder Claude was started in; `disableBypassPermissionsMode` works from any settings file; an `ask` rule wins over any `allow` rule, and the rules reach subagents.
+
+**Follow next time**
+
+- **Lock a path with one `Edit(/path)` rule**, in the deny list and in `check-locks.mjs` and ARCHITECTURE.md section 11.
+- **Still to confirm at her first run**: that Hannibal's `effort: xhigh` carries over to the main session (`/effort`; set it there once if not), and that Baracus's `gh pr merge` stops for her click.
+
+---
+
 ## 2026-11-30 (the agent team: Hannibal, Faceman, Murdock, Baracus; `/setup`; the `verify` check)
 
 Step 3 before the marketer works on the site. No page looks different.

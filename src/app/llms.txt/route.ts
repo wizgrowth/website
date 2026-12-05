@@ -1,5 +1,5 @@
 import { CANONICAL_ORIGIN } from '@/app/components/wg/constants';
-import { getPosts, postHref } from '@/app/components/wg/blog-data';
+import { getLlmsArticles, postHref } from '@/app/components/wg/blog-data';
 import { llmsPages, type LlmsSection } from '@/app/constants/pages';
 
 // /llms.txt: a plain-text map of the site for AI assistants and their crawlers
@@ -13,11 +13,17 @@ const section = (name: LlmsSection) =>
     .map((page) => `- [${page.name}](${CANONICAL_ORIGIN}${page.path}): ${page.note}`)
     .join('\n');
 
+// One line of text: trimmed, and any run of whitespace (a Return in the SEO textarea) is one space,
+// so a summary can never split its list item.
+const oneLine = (text?: string | null) => (text ?? '').replace(/\s+/g, ' ').trim();
+
 export async function GET() {
-  const posts = await getPosts();
+  const posts = await getLlmsArticles();
   const articles = posts.map((p) => {
     const date = (p.publishedDate ?? p.createdAt ?? '').slice(0, 10);
-    const note = [p.dek?.trim(), date ? `(${date})` : ''].filter(Boolean).join(' ');
+    // The summary is the dek, else the SEO-tab description, else nothing (the date alone).
+    const summary = oneLine(p.dek) || oneLine(p.meta?.description);
+    const note = [summary, date ? `(${date})` : ''].filter(Boolean).join(' ');
     return `- [${p.title}](${CANONICAL_ORIGIN}${postHref(p)})${note ? ': ' + note : ''}`;
   });
 

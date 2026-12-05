@@ -4,6 +4,26 @@ Newest first. One entry per change: **what**, **why**, **follow next time**. Add
 
 ---
 
+## 2026-12-05 (llms.txt: a one-line summary on every article line)
+
+Ticket #136 of spec #134 (the robots and AI-guide work the marketer asked for). Nothing a visitor sees on any page changes; only the `## Articles` lines of `/llms.txt`.
+
+**What**
+
+- **Each article line carries a summary** between the link and the date: the article's `dek` when it has one, else its SEO-tab description (`meta.description`), else nothing (the line stays `- [Title](url): (date)`). The date stays after it. All 60 live articles have an empty `dek`, so on the live site the SEO description is what shows.
+- **The summary is one line of text.** It is trimmed, and any run of whitespace (a Return typed in the SEO tab's textarea, a tab) becomes one space, so a summary can never split its list item. A dek or description that is only whitespace counts as empty.
+- **A route-only reader**, `getLlmsArticles` (`src/app/components/wg/blog-data.ts`), selects `slug`, `title`, `dek`, `publishedDate`, `createdAt` and `meta.description`, at depth 0 (no relationship is populated). No body, no other SEO field. `/llms.txt` calls it instead of `getPosts`. **`getPosts` and `SUMMARY_SELECT` are untouched**: the blog index loads exactly what it loaded before.
+- Every line of `/llms.txt` outside `## Articles` is untouched.
+- Checked on the local site. Baseline = the file before the change. With the five sample articles (each has a dek and an identical SEO description) the whole file is byte-identical to the baseline. Then six temporary test articles (added by SQL, removed again; the file went back to the baseline byte for byte): an article with only an SEO description shows it; one with a dek and a different SEO description shows the dek; one with neither shows `: (date)`; a whitespace-only dek with an empty description shows `: (date)`; a multi-line SEO description with tabs and padding shows as one line; and an article with no published date takes the created date. Every line outside `## Articles` was identical to the baseline in every run. `yarn verify` passes.
+
+**Follow next time**
+
+- **A new field in the `/llms.txt` listing goes in `LLMS_SELECT`**, not in `SUMMARY_SELECT`: the blog index, the related links and the cards read `SUMMARY_SELECT`, and every field added there is loaded for every card on every render.
+- **The sample articles cannot show which summary wins**: each has a dek and an SEO description with the same text. Test with an article that has only one of them, or two different ones.
+- **No live article has a `dek`, so what the AI tools read today is each article's SEO description.** A weak or missing SEO description is a weak or missing summary; the marketer can fix it per article in the SEO tab.
+
+---
+
 ## 2026-12-05 (robots.txt: every AI crawler by name, ad-click copies blocked, Content-Signal, llms.txt pointer)
 
 Ticket #135 of spec #134 (the robots file the marketer wanted to match the fuller AI-crawler policy she saw on document360.com/robots.txt). Nothing a visitor sees on any page changes; only `/robots.txt`.

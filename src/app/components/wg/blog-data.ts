@@ -61,6 +61,41 @@ export const getPosts = cache(async (): Promise<BlogSummary[]> => {
   }
 });
 
+/** What /llms.txt needs of an article: its title, dek, SEO-tab description and dates. */
+export type LlmsArticle = Pick<
+  BlogInner,
+  'id' | 'slug' | 'title' | 'dek' | 'publishedDate' | 'createdAt'
+> & { meta?: { description?: string | null } | null };
+
+// Read only by /llms.txt. It adds the SEO-tab description to the listing fields, so it has its own
+// select: SUMMARY_SELECT stays as it is and the blog index loads nothing extra. No body, no other
+// SEO field, no relationship to populate (depth 0).
+const LLMS_SELECT = {
+  slug: true,
+  title: true,
+  dek: true,
+  publishedDate: true,
+  createdAt: true,
+  meta: { description: true },
+} as const;
+
+export const getLlmsArticles = cache(async (): Promise<LlmsArticle[]> => {
+  try {
+    const payload = await getPayload({ config });
+    const result = await payload.find({
+      collection: 'blogInner',
+      limit: 0,
+      depth: 0,
+      sort: '-createdAt',
+      select: LLMS_SELECT,
+    });
+    return (result.docs as LlmsArticle[]).filter((d) => Boolean(d.slug?.trim()));
+  } catch (err) {
+    schemaBehind(err);
+    return [];
+  }
+});
+
 // The articles filed under a topic. The topic is an article's FIRST category, and one with no
 // category is filed under 'general' (see topicOf). The query matches the topic anywhere in an
 // article's categories, so the caller keeps only those whose first category it is.

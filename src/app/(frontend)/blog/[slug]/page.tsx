@@ -7,11 +7,12 @@ import {
   fromMeta,
   getPost,
   getRecentPosts,
+  postDate,
   schemaList,
 } from '@/app/components/wg';
 import { extractHeadings } from './components/richtext/headings';
 import { offerFor } from '../constants/offers';
-import { articleSchema, crumbsFor } from '../lib/article';
+import { articleSchema, crumbsFor, shareImageOf } from '../lib/article';
 import {
   Banner,
   Prose,
@@ -40,6 +41,9 @@ export async function generateMetadata({ params }: ParamsProps) {
       title: post?.title ? `${post.title} — WizGrowth` : undefined,
       description: post?.dek ?? undefined,
     },
+    // An article shares as an article: its dates, and its own cover when the SEO tab has no picture.
+    article: { publishedTime: postDate(post), modifiedTime: post.updatedAt },
+    fallbackImage: shareImageOf(post),
   });
 }
 

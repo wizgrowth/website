@@ -18,7 +18,7 @@ Run `python3 design-system/tools/blog-fixtures/blog-fixtures.py apply` to put 27
   page.tsx                        the index: <PageBreadcrumb/>, <Intro/>, <JournalHub> (with Spotlight and Picks inside), <BottomCta/>
   not-found.tsx                   an article that does not exist (centred, serif)
   constants/blog.ts  offers.ts    BLOG_META, BLOG_CRUMBS, BLOG_SCHEMA, PAGE_SIZE;  the call to action for each topic (`offerFor`)
-  lib/pager.ts  article.ts        pageList; authorOf, formatDate, crumbsFor, articleSchema
+  lib/pager.ts  article.ts        pageList; authorOf, formatDate, crumbsFor, shareImageOf, articleSchema
   components/                     SHARED BY THE INDEX AND THE ARTICLE
     cover-art.tsx                 SearchCoverArt, AnswersCoverArt: the flat drawings that replace the old stock photographs
     cover-image.tsx (client)      the article's picture, else the topic's drawing (also if the picture fails to load)
@@ -58,12 +58,15 @@ Cards (`ArticleCard`) have two sizes: `grid` (the index's, a 160px cover, two-li
 
 Heading ids come from one rule (`headingSlug` in `blog/[slug]/components/richtext/headings.ts`) used by both the body and the rail, so anchors cannot drift.
 
+**Share preview** (`generateMetadata` in `[slug]/page.tsx`, 2026-12-05). An article shares as an article: `og:type` is `article`, with `article:published_time` (the published date, else the created date) and `article:modified_time` (the updated date). The share picture, for Open Graph and for X: the SEO tab's picture (Facebook image, or Twitter image for X, then the SEO meta image), else the article's cover (`shareImageOf`, from the same `coverOf` the banner uses, using the media library's `sizes.og` when the upload has one), else the topic's stock cover. Picture URLs are absolute. `getMeta` does the work: the article page passes it `article` and `fallbackImage`; no other page passes either, so their metadata is unchanged.
+
 ## What is the same, and what is different from the old pages
 
 | | |
 |---|---|
-| Same | Every word, heading, link, the cards and their order, the pager and its numbers, the topic counts, the search behaviour, the reading rail and its percentages, the offers per topic, the JSON-LD (Blog or Article, FAQPage, BreadcrumbList, plus anything in the CMS schema field), title, description, canonical and Open Graph tags. |
+| Same | Every word, heading, link, the cards and their order, the pager and its numbers, the topic counts, the search behaviour, the reading rail and its percentages, the offers per topic, the JSON-LD (Blog or Article, FAQPage, BreadcrumbList, plus anything in the CMS schema field), title, description, canonical and Open Graph tags (an article's Open Graph type and picture: see the next rows). |
 | Changed (2026-11-27) | The Claude look (above); the FAQ is the shadcn accordion instead of native `<details>` (the answers are still all in the HTML); the contents rail's reading line accounts for the sticky site header. |
+| Changed (2026-12-05) | An article's share metadata: Open Graph type `article` with its two dates, and its own cover (else the topic's stock cover) as the share picture when the SEO tab has none. The index's metadata is unchanged. |
 | Changed | **Every enquiry button opens the site-wide enquiry dialog** (`EnquiryLink`, goal ticked only when nothing is ticked yet) instead of the old home dialog bound by `journal/app.js`. Without JavaScript the link still goes to `/#contact`. |
 | Kept, in the shared dialog | The four enquiry events and the brief prefill of the old script, now for every page. Index buttons pass `source="journal"`; article buttons pass the article's slug and a brief "I would like to discuss: <article title>" (used only when the visitor has written nothing). See "Enquiry analytics" in [components.md](../components.md). `article_view` and `article_read_progress` are kept too. |
 | Dropped | Smooth scrolling to anchors (the old stylesheet put it on `html`) and the old page's separate header and footer (the site-wide ones). |

@@ -4,6 +4,26 @@ Newest first. One entry per change: **what**, **why**, **follow next time**. Add
 
 ---
 
+## 2026-12-05 (blog articles: share previews as articles, with dates and cover pictures)
+
+Ticket #131 of spec #130 (the technical SEO audit of the live blog). Nothing a visitor sees on any page changes; only the `<head>` of blog article pages.
+
+**What**
+
+- **`getMeta`** (`src/lib/get-meta.ts`) takes two optional inputs. `article` makes the page an Open Graph `article` (`og:type` = `article`, plus `article:published_time` and `article:modified_time`). `fallbackImage` is the share picture used when the SEO tab has none, before the brand image. A page that passes neither gets exactly the metadata it got before: the old and new function were run on seven inputs (no meta, empty meta, meta without pictures, meta image only, a full SEO tab, unresolved picture ids) and the output was identical.
+- **The article page** (`blog/[slug]/page.tsx`) passes both. Published date = `postDate(post)` (the published date, else the created date: the rule the Article JSON-LD already uses); modified date = the article's updated date.
+- **Picture order.** Open Graph: SEO-tab Facebook image, then the SEO meta image, then the article's cover, then the topic's stock cover. X: SEO-tab Twitter image, then the SEO meta image, then the cover, then the stock cover. An SEO-tab picture still wins everywhere. Picture URLs are absolute, with width, height and alt text where known (the X card gets them too when the picture is the cover).
+- **`shareImageOf(post)`** (`blog/lib/article.ts`) picks the cover from `coverOf`, the helper the banner and the cards use, so the preview matches the page. When the cover is an upload whose media record has a share-sized version (`sizes.og`), that version is used, else the original. Today the `media` collection defines no image sizes, so the original is used; the code takes `sizes.og` the day one is added.
+- Why: the audit found every article saying `og:type` = `website` with no dates, and nine live articles with no SEO-tab picture sharing the generic brand image instead of their own cover.
+
+**Follow next time**
+
+- **Only the article page passes `article`.** Every other page leaves both inputs out and keeps its metadata. A page that wants its own fallback picture passes `fallbackImage` alone.
+- **An SEO-tab picture beats the cover; keep that order** (the marketer's deliberate choice is never overridden). The stock covers are `.webp`: after the next deploy, paste one stock-cover article into the Facebook sharing debugger and LinkedIn's Post Inspector, and make PNG versions if either refuses WebP.
+- **Check an article's head** with `curl -s <url> | grep -E 'og:|twitter:|article:'`: the dates and the picture. Every local sample article has an SEO-tab picture, so the cover and stock-cover paths do not show on them; use an article without one.
+
+---
+
 ## 2026-12-03 (her deny rules: `Edit` only)
 
 **What**

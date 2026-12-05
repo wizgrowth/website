@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { getPayload } from 'payload';
+import { getPayload, type Where } from 'payload';
 import config from '@payload-config';
 import type { BlogInner, Media } from '@/payload-types';
 
@@ -61,20 +61,48 @@ export const getPosts = cache(async (): Promise<BlogSummary[]> => {
   }
 });
 
-/** The most recent articles other than one, for related links when the editor chose none. */
+// The articles filed under a topic. The topic is an article's FIRST category, and one with no
+// category is filed under 'general' (see topicOf). The query matches the topic anywhere in an
+// article's categories, so the caller keeps only those whose first category it is.
+function inTopic(topic: string): Where {
+  return topic === 'general'
+    ? { or: [{ category: { in: ['general'] } }, { category: { exists: false } }] }
+    : { category: { in: [topic] } };
+}
+
+/**
+ * Related links when the editor chose none: the most recent other articles in the same topic
+ * (`topic` is `topicOf(post).value`), topped up with the most recent others overall when the topic
+ * has fewer than `limit`. Never the article itself (`excludeId`), never one twice.
+ */
 export const getRecentPosts = cache(
-  async (excludeId: number, limit = 2): Promise<BlogSummary[]> => {
+  async (excludeId: number, topic: string, limit = 2): Promise<BlogSummary[]> => {
     try {
       const payload = await getPayload({ config });
-      const result = await payload.find({
+      // limit: 0 because the query can match a topic that is only an article's second category;
+      // those are dropped below, so every match is needed to find the newest `limit` that stay.
+      const sameTopic = await payload.find({
         collection: 'blogInner',
-        where: { id: { not_equals: excludeId } },
-        limit,
+        where: { and: [{ id: { not_equals: excludeId } }, inTopic(topic)] },
+        limit: 0,
         depth: 1,
         sort: '-createdAt',
         select: SUMMARY_SELECT,
       });
-      return (result.docs as BlogSummary[]).filter((d) => Boolean(d.slug?.trim()));
+      const picked = (sameTopic.docs as BlogSummary[])
+        .filter((d) => Boolean(d.slug?.trim()) && topicOf(d).value === topic)
+        .slice(0, limit);
+      if (picked.length >= limit) return picked;
+
+      const topUp = await payload.find({
+        collection: 'blogInner',
+        where: { id: { not_in: [excludeId, ...picked.map((p) => p.id)] } },
+        limit: limit - picked.length,
+        depth: 1,
+        sort: '-createdAt',
+        select: SUMMARY_SELECT,
+      });
+      return [...picked, ...(topUp.docs as BlogSummary[]).filter((d) => Boolean(d.slug?.trim()))];
     } catch (err) {
       schemaBehind(err);
       return [];

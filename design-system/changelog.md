@@ -4,6 +4,27 @@ Newest first. One entry per change: **what**, **why**, **follow next time**. Add
 
 ---
 
+## 2026-12-05 (blog articles: same-topic related reading when none are hand-picked)
+
+Ticket #132 of spec #130 (the technical SEO audit of the live blog). Nothing a visitor sees changes except which two articles appear in "Keep the ideas going"; the band's markup, styles and wording are untouched.
+
+**What**
+
+- **`getRecentPosts`** (`src/app/components/wg/blog-data.ts`) takes the article's topic: `getRecentPosts(excludeId, topic, limit = 2)`. It returns the newest other articles in that topic, then, when the topic has fewer than `limit` others, tops up with the newest others overall. Never the article itself, never one twice (the top-up excludes the article and the ones already picked). Both queries still select only the card fields (`SUMMARY_SELECT`).
+- **The topic is the article's first category, as `topicOf` defines it**; an article with no category is filed under `general`. The database filter matches a category anywhere in an article's list, so the matches are checked against `topicOf(...).value` in code: an article filed under "AI, Tools" is in the AI topic only, never in Tools' (the blog index's sections already work this way).
+- **The article page** (`blog/[slug]/page.tsx`) passes `topicOf(post).value`. It still calls `getRecentPosts` only when the editor hand-picked nothing; hand-picked related articles show exactly as before.
+- Why: the audit found the two newest articles on the blog linked from almost every article and 21 articles linked from none. Same-topic links spread them across the blog and keep a reader on what they came for.
+- Checked on the local site with ten temporary test articles (added by SQL, removed again): topic with three others gives the newest two of them (not the blog's newest two); a topic with exactly one other shows it first and fills the second slot with the newest article overall, even when that one is also the topic's other article (no duplicate); a topic with none gives the two newest overall; an article that is only second in a topic is not counted for it; uncategorised articles share `general`; the five hand-picked sample articles show their picks unchanged. `yarn verify` passes.
+
+**Follow next time**
+
+- **A topic is the first category only.** Match by `topicOf(post).value`, never by "has this category", or an article's second category will pull it into another topic's links.
+- **The same-topic query uses `limit: 0`** (it needs every match to find the newest two whose first category it is) and selects card fields only, so it is a few kilobytes for a topic of a dozen articles. If one topic grows to hundreds of articles, select just the category and date first, then fetch the two cards.
+- **To see it locally** the five sample articles all have hand-picked related articles, so none shows the new rule. Add an article with no related articles, or untick one sample's related articles in the local admin, and open it.
+- **`design-system/tools/blog-fixtures`** (the owner's, locked) already points at `src/components/wg/`, a path that no longer exists, so it does not run on this tree. If the owner revives it, its stand-in `getRecentPosts` must take `(excludeId, topic, limit)` now.
+
+---
+
 ## 2026-12-05 (blog articles: share previews as articles, with dates and cover pictures)
 
 Ticket #131 of spec #130 (the technical SEO audit of the live blog). Nothing a visitor sees on any page changes; only the `<head>` of blog article pages.

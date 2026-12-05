@@ -9,6 +9,7 @@ import {
   getRecentPosts,
   postDate,
   schemaList,
+  topicOf,
 } from '@/app/components/wg';
 import { extractHeadings } from './components/richtext/headings';
 import { offerFor } from '../constants/offers';
@@ -51,8 +52,11 @@ export default async function ArticlePage({ params }: ParamsProps) {
   const { slug } = await params;
   const post = await getPost(slug);
   if (!post) notFound();
-  // Only fetched when the editor chose no related posts.
-  const recent = (post.relatedPosts ?? []).length > 0 ? [] : await getRecentPosts(post.id, 2);
+  // Only fetched when the editor chose no related posts: the newest others in this topic, topped up.
+  const recent =
+    (post.relatedPosts ?? []).length > 0
+      ? []
+      : await getRecentPosts(post.id, topicOf(post).value, 2);
 
   const content = post.content as ArticleContent;
   const headings = extractHeadings(content);

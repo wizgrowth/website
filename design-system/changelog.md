@@ -4,6 +4,47 @@ Newest first. One entry per change: **what**, **why**, **follow next time**. Add
 
 ---
 
+## 2026-12-05 (blog articles: same-topic related reading when none are hand-picked)
+
+Ticket #132 of spec #130 (the technical SEO audit of the live blog). Nothing a visitor sees changes except which two articles appear in "Keep the ideas going"; the band's markup, styles and wording are untouched.
+
+**What**
+
+- **`getRecentPosts`** (`src/app/components/wg/blog-data.ts`) takes the article's topic: `getRecentPosts(excludeId, topic, limit = 2)`. It returns the newest other articles in that topic, then, when the topic has fewer than `limit` others, tops up with the newest others overall. Never the article itself, never one twice (the top-up excludes the article and the ones already picked). Both queries still select only the card fields (`SUMMARY_SELECT`).
+- **The topic is the article's first category, as `topicOf` defines it**; an article with no category is filed under `general`. The database filter matches a category anywhere in an article's list, so the matches are checked against `topicOf(...).value` in code: an article filed under "AI, Tools" is in the AI topic only, never in Tools' (the blog index's sections already work this way).
+- **The article page** (`blog/[slug]/page.tsx`) passes `topicOf(post).value`. It still calls `getRecentPosts` only when the editor hand-picked nothing; hand-picked related articles show exactly as before.
+- Why: the audit found the two newest articles on the blog linked from almost every article and 21 articles linked from none. Same-topic links spread them across the blog and keep a reader on what they came for.
+- Checked on the local site with ten temporary test articles (added by SQL, removed again): topic with three others gives the newest two of them (not the blog's newest two); a topic with exactly one other shows it first and fills the second slot with the newest article overall, even when that one is also the topic's other article (no duplicate); a topic with none gives the two newest overall; an article that is only second in a topic is not counted for it; uncategorised articles share `general`; the five hand-picked sample articles show their picks unchanged. `yarn verify` passes.
+
+**Follow next time**
+
+- **A topic is the first category only.** Match by `topicOf(post).value`, never by "has this category", or an article's second category will pull it into another topic's links.
+- **The same-topic query uses `limit: 0`** (it needs every match to find the newest two whose first category it is) and selects card fields only, so it is a few kilobytes for a topic of a dozen articles. If one topic grows to hundreds of articles, select just the category and date first, then fetch the two cards.
+- **To see it locally** the five sample articles all have hand-picked related articles, so none shows the new rule. Add an article with no related articles, or untick one sample's related articles in the local admin, and open it.
+- **`design-system/tools/blog-fixtures`** (the owner's, locked) already points at `src/components/wg/`, a path that no longer exists, so it does not run on this tree. If the owner revives it, its stand-in `getRecentPosts` must take `(excludeId, topic, limit)` now.
+
+---
+
+## 2026-12-05 (blog articles: share previews as articles, with dates and cover pictures)
+
+Ticket #131 of spec #130 (the technical SEO audit of the live blog). Nothing a visitor sees on any page changes; only the `<head>` of blog article pages.
+
+**What**
+
+- **`getMeta`** (`src/lib/get-meta.ts`) takes two optional inputs. `article` makes the page an Open Graph `article` (`og:type` = `article`, plus `article:published_time` and `article:modified_time`). `fallbackImage` is the share picture used when the SEO tab has none, before the brand image. A page that passes neither gets exactly the metadata it got before: the old and new function were run on seven inputs (no meta, empty meta, meta without pictures, meta image only, a full SEO tab, unresolved picture ids) and the output was identical.
+- **The article page** (`blog/[slug]/page.tsx`) passes both. Published date = `postDate(post)` (the published date, else the created date: the rule the Article JSON-LD already uses); modified date = the article's updated date.
+- **Picture order.** Open Graph: SEO-tab Facebook image, then the SEO meta image, then the article's cover, then the topic's stock cover. X: SEO-tab Twitter image, then the SEO meta image, then the cover, then the stock cover. An SEO-tab picture still wins everywhere. Picture URLs are absolute, with width, height and alt text where known (the X card gets them too when the picture is the cover).
+- **`shareImageOf(post)`** (`blog/lib/article.ts`) picks the cover from `coverOf`, the helper the banner and the cards use, so the preview matches the page. When the cover is an upload whose media record has a share-sized version (`sizes.og`), that version is used, else the original. Today the `media` collection defines no image sizes, so the original is used; the code takes `sizes.og` the day one is added.
+- Why: the audit found every article saying `og:type` = `website` with no dates, and nine live articles with no SEO-tab picture sharing the generic brand image instead of their own cover.
+
+**Follow next time**
+
+- **Only the article page passes `article`.** Every other page leaves both inputs out and keeps its metadata. A page that wants its own fallback picture passes `fallbackImage` alone.
+- **An SEO-tab picture beats the cover; keep that order** (the marketer's deliberate choice is never overridden). The stock covers are `.webp`: after the next deploy, paste one stock-cover article into the Facebook sharing debugger and LinkedIn's Post Inspector, and make PNG versions if either refuses WebP.
+- **Check an article's head** with `curl -s <url> | grep -E 'og:|twitter:|article:'`: the dates and the picture. Every local sample article has an SEO-tab picture, so the cover and stock-cover paths do not show on them; use an article without one.
+
+---
+
 ## 2026-12-03 (her deny rules: `Edit` only)
 
 **What**

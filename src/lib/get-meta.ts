@@ -72,21 +72,67 @@ export type MetaFallback = {
   description?: string;
 };
 
+/** Passing this makes the page an Open Graph `article`, with its dates (ISO strings). */
+export type ArticleMeta = {
+  publishedTime?: string | null;
+  modifiedTime?: string | null;
+};
+
+/** The share picture used when the SEO tab has none. `url` may be a path on this site. */
+export type FallbackImage = {
+  url: string;
+  width?: number | null;
+  height?: number | null;
+  alt?: string | null;
+};
+
 export async function getMeta({
   meta,
   path,
   fallback,
+  article,
+  fallbackImage,
 }: {
   meta?: MetaData;
   /** Page path, e.g. "/services/". Used to emit a self-referencing canonical. */
   path?: string;
   fallback?: MetaFallback;
+  /** Blog articles only: `og:type` becomes `article` and the dates are added. Omit for every other page. */
+  article?: ArticleMeta;
+  /** Blog articles only: the picture to share when the SEO tab has none, before the brand image. */
+  fallbackImage?: FallbackImage;
 }): Promise<Metadata> {
   // Get the base URL from environment or construct it
   const baseUrl = process.env.NEXT_PUBLIC_SITE_DOMAIN || 'https://www.wizgrowth.com';
 
+  // Construct full image URLs
+  const getFullImageUrl = (url?: string) => {
+    if (!url) return undefined;
+    return url.startsWith('http') ? url : `${baseUrl}${url}`;
+  };
+
+  // Open Graph kind: "website" for every page, "article" (with its dates) for a blog article.
+  const ogKind = article
+    ? ({
+        type: 'article',
+        publishedTime: article.publishedTime || undefined,
+        modifiedTime: article.modifiedTime || undefined,
+      } as const)
+    : ({ type: 'website' } as const);
+
   const title = meta?.title || fallback?.title || DEFAULT_TITLE;
   const description = meta?.description || fallback?.description || DEFAULT_DESCRIPTION;
+
+  // The article's own picture, shared when the SEO tab has none; else the brand image.
+  const fallbackUrl = getFullImageUrl(fallbackImage?.url);
+  const fallbackPicture = fallbackUrl
+    ? {
+        url: fallbackUrl,
+        width: fallbackImage?.width || undefined,
+        height: fallbackImage?.height || undefined,
+        alt: fallbackImage?.alt || title,
+      }
+    : undefined;
   // An editor-set canonical is honoured only when it is a full URL; a bare
   // slug (one post had "/aeo-for-b2b-saas/") would point search engines at a
   // page that does not exist, so the page's own URL wins.
@@ -137,16 +183,16 @@ export async function getMeta({
       openGraph: {
         title,
         description,
-        type: 'website',
+        ...ogKind,
         siteName: 'WizGrowth',
         ...(canonical ? { url: canonical } : {}),
-        images: [{ url: DEFAULT_OG_IMAGE }],
+        images: fallbackPicture ? [fallbackPicture] : [{ url: DEFAULT_OG_IMAGE }],
       },
       twitter: {
         card: 'summary_large_image',
         title,
         description,
-        images: [DEFAULT_OG_IMAGE],
+        images: fallbackPicture ? [fallbackPicture] : [DEFAULT_OG_IMAGE],
       },
     };
   }
@@ -154,12 +200,6 @@ export async function getMeta({
   // Find Twitter and Facebook social meta
   const twitterMeta = meta.metaSocial?.find((social) => social.platform === 'twitter');
   const facebookMeta = meta.metaSocial?.find((social) => social.platform === 'facebook');
-
-  // Construct full image URLs
-  const getFullImageUrl = (url?: string) => {
-    if (!url) return undefined;
-    return url.startsWith('http') ? url : `${baseUrl}${url}`;
-  };
 
   const metadata: Metadata = { ...base };
 
@@ -173,7 +213,8 @@ export async function getMeta({
     metadata.robots = meta.metaRobots;
   }
 
-  // OpenGraph — always emitted, falling back to the brand image.
+  // OpenGraph — always emitted. The picture is the SEO tab's, else the page's own fallback
+  // (a blog article's cover), else the brand image.
   const facebookImage = typeof facebookMeta?.ogImage === 'object' ? facebookMeta.ogImage : null;
   const metaImage = typeof meta.image === 'object' ? meta.image : null;
   const ogImage = facebookImage || metaImage;
@@ -181,7 +222,7 @@ export async function getMeta({
   metadata.openGraph = {
     title: facebookMeta?.ogTitle || title,
     description: facebookMeta?.ogDescription || description,
-    type: 'website',
+    ...ogKind,
     siteName: 'WizGrowth',
     ...(canonical ? { url: canonical } : {}),
     images: ogImage?.url
@@ -193,7 +234,9 @@ export async function getMeta({
             alt: ogImage.alt || title,
           },
         ]
-      : [{ url: DEFAULT_OG_IMAGE }],
+      : fallbackPicture
+        ? [fallbackPicture]
+        : [{ url: DEFAULT_OG_IMAGE }],
   };
 
   // Twitter — always emitted, so links unfurl with a large card everywhere.
@@ -204,7 +247,11 @@ export async function getMeta({
     card: 'summary_large_image',
     title: twitterMeta?.ogTitle || title,
     description: twitterMeta?.ogDescription || description,
-    images: twitterImage?.url ? [getFullImageUrl(twitterImage.url) || ''] : [DEFAULT_OG_IMAGE],
+    images: twitterImage?.url
+      ? [getFullImageUrl(twitterImage.url) || '']
+      : fallbackPicture
+        ? [fallbackPicture]
+        : [DEFAULT_OG_IMAGE],
   };
 
   return metadata;

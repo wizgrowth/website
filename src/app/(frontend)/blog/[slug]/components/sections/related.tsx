@@ -6,8 +6,8 @@ import { ArticleCard } from '../../../components/article-card';
 
 /**
  * Editor-chosen related posts first (populated with the collection's defaultPopulate, so without
- * their bodies); otherwise the most recent others. A cream band (the pacing: the body above is the canvas); the
- * grid holds two.
+ * their bodies); otherwise the most recent others in the article's topic, topped up with the most recent
+ * others overall (`getRecentPosts`). A cream band (the pacing: the body above is the canvas); the grid holds two.
  */
 export function Related({ post, recent }: { post: BlogInner; recent: BlogSummary[] }) {
   const chosen = (post.relatedPosts ?? []).filter(

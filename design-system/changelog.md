@@ -4,6 +4,30 @@ Newest first. One entry per change: **what**, **why**, **follow next time**. Add
 
 ---
 
+## 2026-12-05 (robots.txt: every AI crawler by name, ad-click copies blocked, Content-Signal, llms.txt pointer)
+
+Ticket #135 of spec #134 (the robots file the marketer wanted to match the fuller AI-crawler policy she saw on document360.com/robots.txt). Nothing a visitor sees on any page changes; only `/robots.txt`.
+
+**What**
+
+- **`/robots.txt` is a plain-text route handler**, `src/app/robots.txt/route.ts`, like `/llms.txt`. It replaces the `src/app/robots.ts` metadata route (deleted), because Next's robots type cannot write a `Content-Signal` line or a comment. It serves `text/plain; charset=utf-8` with `revalidate = 3600` and the same cache header as `/llms.txt`.
+- **The `*` group** allows `/`, blocks `/api/` and `/admin/`, and blocks the ad-click copies of pages: `gclid`, `gbraid`, `wbraid`, `fbclid`, `msclkid` and `li_fat_id`, each as the first (`/*?gclid=`) and a later (`/*&gclid=`) query parameter (12 lines). It carries `Content-Signal: ai-train=yes, search=yes, ai-input=yes`, once.
+- **33 AI crawlers are named**: the 12 the site already named plus GoogleOther, Claude-Web, anthropic-ai, Applebot, Amazonbot, Meta-ExternalFetcher, FacebookBot, Bytespider, cohere-ai, cohere-training-data-crawler, DuckAssistBot, MistralAI-User, YouBot, Diffbot, AI2Bot, Ai2Bot-Dolma, PetalBot, Timpibot, omgili, omgilibot and ImagesiftBot. Each has its own group with `Allow: /` and the same `Disallow` lines as `*`. Why: a crawler that has a group of its own ignores `*`, so the old groups (`Allow: /` only) left those 12 free to crawl `/api/` and `/admin/`.
+- **A comment** at the top points AI tools to `https://www.wizgrowth.com/llms.txt` (**draft** wording: "AI tools: a plain-text guide to this site is at ..."; the marketer has not approved it yet). `Sitemap: https://www.wizgrowth.com/sitemap.xml` stays.
+- **A preview and the staging domain** (`VERCEL_ENV=preview`, or `NEXT_PUBLIC_SITE_DOMAIN` = the staging address) still return `User-agent: *` and `Disallow: /` and nothing else: the same two checks as before.
+- **The bot list and the blocked parameters** are one constant each in the route file; every named group is built from the same `Disallow` list as `*`.
+- **Left out on purpose**: Document360's WordPress lines (`/wp-admin/`, `j.php`) and its `kc_*` lines. UTM parameters are not blocked (the canonicals handle them), and no group is written for Google's ads checker (`AdsBot-Google`), which reads its own group and ignores `*`, so the ads keep working.
+- Checked on the local site: the `*` group line by line (one `Allow`, 2 path blocks, 12 ad-click blocks, one `Content-Signal`); all 33 names present once each, every group's rules identical to `*`; no `wp-admin`, `j.php` or `kc_`; and a matcher that follows Google's rules (the `*` wildcard, longest match wins, `Allow` wins a tie): GPTBot may fetch `/blog/` but not `/admin/` or `/?gclid=x`; Googlebot may fetch `/blog/?utm_source=x` and not `/services/?fbclid=x`; an unrelated `?x_gclid=` is not caught. The route's output under `VERCEL_ENV=preview` and under the staging domain is the two lines above. `yarn verify` passes.
+
+**Follow next time**
+
+- **Add a crawler by appending its name to `AI_CRAWLERS`**; add an ad network's click parameter to `AD_CLICK_PARAMS`. Both lists feed every group, so the groups cannot drift apart. Never write a group by hand.
+- **Do not test the wildcard lines with Python's `urllib.robotparser`**: it matches paths literally and does not read `*`, so it says `/?gclid=x` is allowed. Use a parser that follows Google's rules.
+- **The `Sitemap:` line and the `llms.txt` pointer use `CANONICAL_ORIGIN`**, not `NEXT_PUBLIC_SITE_DOMAIN`. The metadata route used the environment value, which is empty locally and printed a relative `/sitemap.xml` (a sitemap URL must be absolute). Production printed the same address as before.
+- **For the owner: ARCHITECTURE.md is stale in two places** (it is locked, so not edited here). The folder tree (section 2) lists `robots.ts` among the SEO routes, and section 7, "Sitemap, llms.txt, robots, redirects", says "`src/app/robots.ts`: blocks everything on a preview or the staging domain. Otherwise allows all, blocks `/api/` and `/admin/`, and welcomes AI crawlers by name." Both should now name `src/app/robots.txt/route.ts` and add that it also blocks the ad-click copies, repeats the blocks in every named crawler's group, and states `Content-Signal`.
+
+---
+
 ## 2026-12-05 (blog articles: same-topic related reading when none are hand-picked)
 
 Ticket #132 of spec #130 (the technical SEO audit of the live blog). Nothing a visitor sees changes except which two articles appear in "Keep the ideas going"; the band's markup, styles and wording are untouched.

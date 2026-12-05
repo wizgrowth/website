@@ -56,8 +56,11 @@ const DISALLOW = [
   ...AD_CLICK_PARAMS.flatMap((param) => [`/*?${param}=`, `/*&${param}=`]),
 ].map((path) => `Disallow: ${path}`);
 
+// `Allow: /` comes AFTER the Disallow lines. Google and RFC 9309 pick the longest matching rule,
+// so the order does not matter to them; a first-match parser (Python's urllib.robotparser, some
+// small crawlers) reads `Allow: /` first and would then allow /admin/ and /api/ for every group.
 const group = (userAgent: string, ...extra: string[]) =>
-  [`User-agent: ${userAgent}`, 'Allow: /', ...DISALLOW, ...extra].join('\n');
+  [`User-agent: ${userAgent}`, ...DISALLOW, 'Allow: /', ...extra].join('\n');
 
 const isHidden = () =>
   process.env.VERCEL_ENV === 'preview' ||

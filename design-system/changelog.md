@@ -4,6 +4,31 @@ Newest first. One entry per change: **what**, **why**, **follow next time**. Add
 
 ---
 
+## 2026-12-06 (blog: internal links in an article's body get their closing slash at render)
+
+Ticket #140 of spec #138 (the technical SEO test of the live site, 6 December 2026). Nothing a visitor sees changes; only the address inside some `<a href>` in an article's body. Stored CMS content and the CMS schema are not touched.
+
+**Why.** The site uses `trailingSlash: true`, so an internal link typed without its closing slash (for example `/blog/how-to-choose-digital-marketing-course`) answers 308 before the real page. The test found 22 such links in 13 live articles, and the marketer would otherwise have to edit each by hand and remember the rule for every new article.
+
+**What**
+
+- **`blog/[slug]/components/richtext/link-href.ts`**: one pure function, `normaliseLinkHref(href)`. Rules, in order: (1) anything that is not http(s) or a root-relative path is left as typed (`#jump`, `mailto:`, `tel:`, and also a protocol-relative `//host/path` and a bare `blog/post`); (2) an address on another host is left as typed; (3) the canonical host and the same host without `www.` count as internal, taken from `CANONICAL_ORIGIN` in `wg/constants.ts` (nothing typed in the function); (4) a path under `/api/` (or `/api`) and a path whose last segment has a file extension are left as typed; (5) otherwise the path gains a trailing slash if it lacks one, with `?query` and `#hash` kept as typed.
+- **`link-convertor.tsx`** wraps Payload's own `link` and `autolink` converters: it runs the default, then swaps only `href` on the `<a>` it returns (`cloneElement`), so the new-tab `target` and `rel` are whatever Payload produces, by construction. `richtext-convertor.tsx` merges it after `defaultConverters`. Payload's `LinkJSXConverter` / `internalDocToHref` hook was not the seam: it only runs for `linkType: 'internal'` (document links), never for the typed addresses that carry the problem.
+- **Decisions the rules left open**: `http://` on the site's host counts as internal (scheme as typed); the scheme and host stay as typed, so an apex `https://wizgrowth.com/…` keeps its host and only gains the slash; a bare origin (`https://www.wizgrowth.com`) gains `/`; a protocol-relative address and a bare relative path are left (rule 1).
+- **Checked directly**: 43 cases against the function (slash-less and slashed paths, www and apex full origins, hash, query, both, `/`, external and look-alike hosts, `#jump`, `mailto:`, `tel:`, `/api/media/file/x.png?prefix=media`, `.pdf` with and without query and hash, a dot in a middle segment, `http://`, upper-case host, protocol-relative, bare relative, empty string, `ftp:`, `javascript:`), and running the output through again changes nothing.
+- **Checked in rendered HTML**, production build (`next start`) before and after the change, same local database, two temporary articles (removed again; the table is back to its five sample articles). The all-cases article has 30 links: 14 changed, each only in the address (a slash added, `?query` and `#hash` kept), 16 unchanged. The three links with new-tab on (an internal one, an external one, a full-origin internal one) keep `rel="noopener noreferrer" target="_blank"` exactly. An article with only links the rule leaves alone, and all five sample articles, are identical before and after apart from the build id (and one `?_rsc=` token, below). `yarn verify` passes.
+
+**Follow next time**
+
+- **An address the CMS stores is not changed, only what is rendered.** The editor itself percent-encodes anything that is not a valid URL (a bare `blog/post` is stored as `blog%2Fpost`), and the rule leaves that alone too.
+- **A link typed with the apex host (`https://wizgrowth.com/…`) keeps its host.** The rule adds the slash and nothing more. No host redirect is set in the code (`next.config.mjs`, `vercel.json`); whether the apex domain redirects to `www` is a setting on the hosting account that was not checked here. If it does, that link still costs one hop; rewriting the host to the canonical one would be a separate decision.
+- **A link to an article that does not exist still redirects to the blog index** until the marketer removes it.
+- **A document link (`linkType: 'internal'`, the editor's "Internal Link") renders as `#` and logs `found internal link, but internalDocToHref is not provided`**, before and after this change: the default converter has no way to turn a document into an address here. Supplying `internalDocToHref` would fix it; it is a separate requirement.
+- **The inline call-to-action block's second button (`secondaryHref`) is an editor-typed address rendered by `block-convertor.tsx`, not a rich-text link.** It is not covered. Wrapping it in `normaliseLinkHref` is one line if the same slash-less mistake shows up there.
+- **To check this again**, put a temporary article in the local database with a link of each kind, build, `next start` on your own port, and compare the whole `<a …>` tags before and after; the page payload carries the same links as JSON and a `?_rsc=` token can appear in it when a prefetch rendered the cached copy (see the entry below), so mask the build id and that token before comparing.
+
+---
+
 ## 2026-12-06 (blog: a missing article answers with one robots signal, its own title and a lighter lookup)
 
 Ticket #139 of spec #138 (the technical SEO test of the live site, 6 December 2026). Nothing a visitor sees on the not-found page changes; only its head and the work behind it.

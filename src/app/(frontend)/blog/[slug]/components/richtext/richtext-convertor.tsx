@@ -7,10 +7,12 @@ import type {
 import type { DefaultNodeTypes } from '@payloadcms/richtext-lexical';
 import { headingConverter } from './heading-convertor';
 import { blockConverter } from './block-convertor';
+import { linkConverter } from './link-convertor';
 
 // Merge with default converters
 const jsxConverters: JSXConvertersFunction<DefaultNodeTypes> = ({ defaultConverters }) => ({
   ...defaultConverters,
+  ...linkConverter(defaultConverters),
   ...headingConverter,
   ...blockConverter,
 });

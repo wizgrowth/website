@@ -4,6 +4,52 @@ Newest first. One entry per change: **what**, **why**, **follow next time**. Add
 
 ---
 
+## 2026-12-05 (llms.txt: a one-line summary on every article line)
+
+Ticket #136 of spec #134 (the robots and AI-guide work the marketer asked for). Nothing a visitor sees on any page changes; only the `## Articles` lines of `/llms.txt`.
+
+**What**
+
+- **Each article line carries a summary** between the link and the date: the article's `dek` when it has one, else its SEO-tab description (`meta.description`), else nothing (the line stays `- [Title](url): (date)`). The date stays after it. All 60 live articles have an empty `dek`, so on the live site the SEO description is what shows.
+- **The summary is one line of text.** It is trimmed, and any run of whitespace (a Return typed in the SEO tab's textarea, a tab) becomes one space, so a summary can never split its list item. A dek or description that is only whitespace counts as empty.
+- **A route-only reader**, `getLlmsArticles` (`src/app/components/wg/blog-data.ts`), selects `slug`, `title`, `dek`, `publishedDate`, `createdAt` and `meta.description`, at depth 0 (no relationship is populated). No body, no other SEO field. `/llms.txt` calls it instead of `getPosts`. **`getPosts` and `SUMMARY_SELECT` are untouched**: the blog index loads exactly what it loaded before.
+- Every line of `/llms.txt` outside `## Articles` is untouched.
+- Checked on the local site. Baseline = the file before the change. With the five sample articles (each has a dek and an identical SEO description) the whole file is byte-identical to the baseline. Then six temporary test articles (added by SQL, removed again; the file went back to the baseline byte for byte): an article with only an SEO description shows it; one with a dek and a different SEO description shows the dek; one with neither shows `: (date)`; a whitespace-only dek with an empty description shows `: (date)`; a multi-line SEO description with tabs and padding shows as one line; and an article with no published date takes the created date. Every line outside `## Articles` was identical to the baseline in every run. `yarn verify` passes.
+
+**Follow next time**
+
+- **A new field in the `/llms.txt` listing goes in `LLMS_SELECT`**, not in `SUMMARY_SELECT`: the blog index, the related links and the cards read `SUMMARY_SELECT`, and every field added there is loaded for every card on every render.
+- **The sample articles cannot show which summary wins**: each has a dek and an SEO description with the same text. Test with an article that has only one of them, or two different ones.
+- **No live article has a `dek`, so what the AI tools read today is each article's SEO description.** A weak or missing SEO description is a weak or missing summary; the marketer can fix it per article in the SEO tab.
+
+---
+
+## 2026-12-05 (robots.txt: every AI crawler by name, ad-click copies blocked, Content-Signal, llms.txt pointer)
+
+Ticket #135 of spec #134 (the robots file the marketer wanted to match the fuller AI-crawler policy she saw on document360.com/robots.txt). Nothing a visitor sees on any page changes; only `/robots.txt`.
+
+**What**
+
+- **`/robots.txt` is a plain-text route handler**, `src/app/robots.txt/route.ts`, like `/llms.txt`. It replaces the `src/app/robots.ts` metadata route (deleted), because Next's robots type cannot write a `Content-Signal` line or a comment. It serves `text/plain; charset=utf-8` with `revalidate = 3600` and the same cache header as `/llms.txt`.
+- **The `*` group** blocks `/api/` and `/admin/` and the ad-click copies of pages (`gclid`, `gbraid`, `wbraid`, `fbclid`, `msclkid` and `li_fat_id`, each as the first, `/*?gclid=`, and a later, `/*&gclid=`, query parameter: 12 lines), then allows `/`, then carries `Content-Signal: ai-train=yes, search=yes, ai-input=yes`, once, as its last line.
+- **`Allow: /` comes after the `Disallow` lines, in every group.** Google and RFC 9309 pick the longest matching rule, so the order does not matter to them. A first-match parser (Python's `urllib.robotparser`, some small crawlers) reads the first rule that fits: with `Allow: /` on top it allowed `/admin/` and `/api/` for every group, the very thing the repeated `Disallow` lines are there to stop. The first commit of this ticket had `Allow: /` on top; Faceman's review caught it and it moved below. `Allow: /` is kept (not dropped) so the file still says in plain words that everything else is welcome.
+- **33 AI crawlers are named**: the 12 the site already named plus GoogleOther, Claude-Web, anthropic-ai, Applebot, Amazonbot, Meta-ExternalFetcher, FacebookBot, Bytespider, cohere-ai, cohere-training-data-crawler, DuckAssistBot, MistralAI-User, YouBot, Diffbot, AI2Bot, Ai2Bot-Dolma, PetalBot, Timpibot, omgili, omgilibot and ImagesiftBot. Each has its own group with the same `Disallow` lines as `*`, then `Allow: /`. Why: a crawler that has a group of its own ignores `*`, so the old groups (`Allow: /` only) left those 12 free to crawl `/api/` and `/admin/`.
+- **A comment** at the top points AI tools to `https://www.wizgrowth.com/llms.txt` (**draft** wording: "AI tools: a plain-text guide to this site is at ..."; the marketer has not approved it yet). `Sitemap: https://www.wizgrowth.com/sitemap.xml` stays.
+- **A preview and the staging domain** (`VERCEL_ENV=preview`, or `NEXT_PUBLIC_SITE_DOMAIN` = the staging address) still return `User-agent: *` and `Disallow: /` and nothing else: the same two checks as before.
+- **The bot list and the blocked parameters** are one constant each in the route file; every named group is built from the same `Disallow` list as `*`.
+- **Left out on purpose**: Document360's WordPress lines (`/wp-admin/`, `j.php`) and its `kc_*` lines. UTM parameters are not blocked (the canonicals handle them), and no group is written for Google's ads checker (`AdsBot-Google`), which reads its own group and ignores `*`, so the ads keep working.
+- Checked on the local site: the `*` group line by line (14 `Disallow` lines, then one `Allow`, then one `Content-Signal` as the last line); all 33 names present once each, every group's rules identical to `*`, and in every group `Allow: /` after the last `Disallow` (in each named group it is the last line); no `wp-admin`, `j.php` or `kc_`. Two matchers, each run for all 34 groups. **Longest match (Google, RFC 9309: the `*` wildcard, longest rule wins, `Allow` wins a tie):** GPTBot may fetch `/blog/` but not `/admin/` or `/?gclid=x`; Googlebot may fetch `/blog/?utm_source=x` and not `/services/?fbclid=x`; an unrelated `?x_gclid=` is not caught. **First match (`urllib.robotparser`, for the literal paths):** `*` and GPTBot, and every named crawler, are refused `/admin/` and `/api/x` and allowed `/blog/` and `/`. The same first-match check run on the file with `Allow: /` on top fails (it allows `/admin/` and `/api/x` for every group), so the check does tell the two orders apart. The route's output under `VERCEL_ENV=preview` and under the staging domain is the two lines above. `yarn verify` passes.
+
+**Follow next time**
+
+- **Add a crawler by appending its name to `AI_CRAWLERS`**; add an ad network's click parameter to `AD_CLICK_PARAMS`. Both lists feed every group, so the groups cannot drift apart. Never write a group by hand.
+- **Keep `Allow: /` below the `Disallow` lines** (it is in `group()` in the route file). Moved above them, a first-match parser allows the admin and the API for everyone.
+- **Test with both kinds of parser.** Python's `urllib.robotparser` is a first-match parser that matches paths literally and does not read `*`: use it for the literal `/admin/` and `/api/x` paths (it is what catches a wrong rule order), never for the wildcard lines (it says `/?gclid=x` is allowed). Use a parser that follows Google's rules (longest match, `*` as a wildcard) for the ad-click lines.
+- **The `Sitemap:` line and the `llms.txt` pointer use `CANONICAL_ORIGIN`**, not `NEXT_PUBLIC_SITE_DOMAIN`. The metadata route used the environment value, which is empty locally and printed a relative `/sitemap.xml` (a sitemap URL must be absolute). Production printed the same address as before.
+- **For the owner: ARCHITECTURE.md is stale in two places** (it is locked, so not edited here). The folder tree (section 2) lists `robots.ts` among the SEO routes, and section 7, "Sitemap, llms.txt, robots, redirects", says "`src/app/robots.ts`: blocks everything on a preview or the staging domain. Otherwise allows all, blocks `/api/` and `/admin/`, and welcomes AI crawlers by name." Both should now name `src/app/robots.txt/route.ts` and add that it also blocks the ad-click copies, repeats the blocks in every named crawler's group, and states `Content-Signal`.
+
+---
+
 ## 2026-12-05 (blog articles: same-topic related reading when none are hand-picked)
 
 Ticket #132 of spec #130 (the technical SEO audit of the live blog). Nothing a visitor sees changes except which two articles appear in "Keep the ideas going"; the band's markup, styles and wording are untouched.

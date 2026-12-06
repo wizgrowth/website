@@ -1,6 +1,6 @@
 # Blog (`/blog/` and `/blog/<slug>/`)
 
-Files: `src/app/(frontend)/blog/`. The header, footer, fonts, WhatsApp button and the site-wide enquiry dialog come from `(frontend)/layout.tsx`. The articles are not static: they are `blogInner` documents in Payload, read with `getPosts`, `getPost` and `getRecentPosts` from `src/components/wg/blog-data.ts`. The page chrome is typed code; the words are the CMS's.
+Files: `src/app/(frontend)/blog/`. The header, footer, fonts, WhatsApp button and the site-wide enquiry dialog come from `(frontend)/layout.tsx`. The articles are not static: they are `blogInner` documents in Payload, read with `getPosts`, `getPost` and `getRecentPosts` from `src/app/components/wg/blog-data.ts`. The page chrome is typed code; the words are the CMS's. `/llms.txt` lists the articles through its own reader in the same file, `getLlmsArticles`, which selects the SEO-tab description besides the title, dek and dates; the index and the cards still read `getPosts` and `SUMMARY_SELECT`, which do not carry it.
 
 ## The look: the Claude look (redesigned 2026-11-27)
 

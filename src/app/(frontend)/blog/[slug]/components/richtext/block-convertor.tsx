@@ -5,6 +5,7 @@ import type { InlineCtaBlock, PullQuoteBlock, StatCardBlock } from '@/payload-ty
 import { WA_GROWTH } from '@/app/components/wg/constants';
 import { WhatsAppIcon } from '@/app/components/icons/whatsapp-icon';
 import { buttonVariants } from '@/app/components/ui/button';
+import { normaliseLinkHref } from './link-href';
 
 // The three in-body feature blocks an editor can place in an article: a statistic, a pull quote and a call to
 // action. Styled with the design system's tokens for the blog's reading column. They sit inside the article body,
@@ -44,7 +45,10 @@ function InlineCta({ label, whatsappLabel, secondaryLabel, secondaryHref }: Inli
           <WhatsAppIcon /> {whatsappLabel || 'WhatsApp us'}
         </a>
         {secondaryLabel && (
-          <a href={secondaryHref || '/contact/'} className={buttonVariants({ variant: 'outline' })}>
+          <a
+            href={normaliseLinkHref(secondaryHref || '/contact/')}
+            className={buttonVariants({ variant: 'outline' })}
+          >
             {secondaryLabel}
           </a>
         )}

@@ -70,7 +70,9 @@ Heading ids come from one rule (`headingSlug` in `blog/[slug]/components/richtex
 4. A path under `/api/` (or `/api`) and a path whose last segment has a file extension (`.pdf`, `.png`): left as typed. A dot in an earlier segment (`/blog/v1.2/post`) does not count.
 5. Otherwise the path gains a trailing slash if it lacks one; `?query` and `#hash` stay as typed (`/blog/x#pricing` becomes `/blog/x/#pricing`). A bare origin (`https://www.wizgrowth.com`) becomes `https://www.wizgrowth.com/`.
 
-Not covered: a document link (`linkType: 'internal'`) renders as `#` with a console error, before and after, because the default converter has no `internalDocToHref` here; and the inline call-to-action block's `secondaryHref`, which `block-convertor.tsx` renders as typed. To check it, put a temporary article with one link of each kind in the local database and compare the whole `<a …>` tags on a production build before and after (see the 2026-12-06 changelog entry).
+The inline call-to-action block's second button follows the same rule (a follow-up to #140, 2026-12-06): `block-convertor.tsx` passes its editor-typed `secondaryHref` through `normaliseLinkHref`, keeping the `/contact/` fallback for an empty field; nothing else in the block changed.
+
+Not covered: a document link (`linkType: 'internal'`) renders as `#` with a console error, before and after, because the default converter has no `internalDocToHref` here. To check a link, put a temporary article with one link of each kind in the local database and compare the whole `<a …>` tags on a production build before and after (see the 2026-12-06 changelog entry).
 
 ## What is the same, and what is different from the old pages
 
@@ -80,7 +82,7 @@ Not covered: a document link (`linkType: 'internal'`) renders as `#` with a cons
 | Changed (2026-11-27) | The Claude look (above); the FAQ is the shadcn accordion instead of native `<details>` (the answers are still all in the HTML); the contents rail's reading line accounts for the sticky site header. |
 | Changed (2026-12-05) | An article's share metadata: Open Graph type `article` with its two dates, and its own cover (else the topic's stock cover) as the share picture when the SEO tab has none. The index's metadata is unchanged. |
 | Changed (2026-12-05) | Which two articles "Keep the ideas going" shows when the editor hand-picked none: the newest others in the article's topic, topped up with the newest overall (was: the two newest on the blog). The band's markup, styles and wording are the same. |
-| Changed (2026-12-06) | A link in an article's body that points at the site's own pages carries its closing slash in the rendered HTML (the address only; attributes, text and everything else are the same). Links to other sites, `#` jumps, `mailto:`/`tel:` and file links render as typed. |
+| Changed (2026-12-06) | A link in an article's body (and the inline call-to-action's second button) that points at the site's own pages carries its closing slash in the rendered HTML (the address only; attributes, text and everything else are the same). Links to other sites, `#` jumps, `mailto:`/`tel:` and file links render as typed. |
 | Changed | **Every enquiry button opens the site-wide enquiry dialog** (`EnquiryLink`, goal ticked only when nothing is ticked yet) instead of the old home dialog bound by `journal/app.js`. Without JavaScript the link still goes to `/#contact`. |
 | Kept, in the shared dialog | The four enquiry events and the brief prefill of the old script, now for every page. Index buttons pass `source="journal"`; article buttons pass the article's slug and a brief "I would like to discuss: <article title>" (used only when the visitor has written nothing). See "Enquiry analytics" in [components.md](../components.md). `article_view` and `article_read_progress` are kept too. |
 | Dropped | Smooth scrolling to anchors (the old stylesheet put it on `html`) and the old page's separate header and footer (the site-wide ones). |

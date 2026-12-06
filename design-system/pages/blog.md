@@ -16,7 +16,7 @@ Run `python3 design-system/tools/blog-fixtures/blog-fixtures.py apply` to put 27
 (frontend)/blog/
   layout.tsx                      a passthrough: the blog takes the root layout's type baseline and focus ring
   page.tsx                        the index: <PageBreadcrumb/>, <Intro/>, <JournalHub> (with Spotlight and Picks inside), <BottomCta/>
-  not-found.tsx                   an article that does not exist (centred, serif)
+  not-found.tsx                   an article that does not exist (centred, serif); also exports its own `metadata` (see "A missing article")
   constants/blog.ts  offers.ts    BLOG_META, BLOG_CRUMBS, BLOG_SCHEMA, PAGE_SIZE;  the call to action for each topic (`offerFor`)
   lib/pager.ts  article.ts        pageList; authorOf, formatDate, crumbsFor, shareImageOf, articleSchema
   components/                     SHARED BY THE INDEX AND THE ARTICLE
@@ -28,7 +28,7 @@ Run `python3 design-system/tools/blog-fixtures/blog-fixtures.py apply` to put 27
   [slug]/
     page.tsx                      generateMetadata, <Schema/>, the sections, the reading grid
     components/sections/          banner, reading-rail (client), rail-cta, prose (Tldr, Faqs, ContextCta, Prose), author (Avatar, Publisher), related
-    components/richtext/          the CMS rich-text renderer; block-convertor.tsx restyles the three in-body blocks (stat card, pull quote, inline CTA)
+    components/richtext/          the CMS rich-text renderer; block-convertor.tsx restyles the three in-body blocks (stat card, pull quote, inline CTA); link-convertor.tsx and link-href.ts give the body's own-site links their closing slash (see "Links in the body")
 ```
 
 ESLint's type rule covers all of `blog/`, the renderer included. The old helpers (`Shell`, `Label`, `TopicChip`, `BlogCrumb`) and the old hand-drawn `WaIcon` are deleted; the trail is `PageBreadcrumb`, topics are the shadcn `Badge`, buttons are the shadcn `Button`, the FAQ is the shadcn `Accordion`, the search is the shadcn `Input`.
@@ -60,6 +60,20 @@ Heading ids come from one rule (`headingSlug` in `blog/[slug]/components/richtex
 
 **Share preview** (`generateMetadata` in `[slug]/page.tsx`, 2026-12-05). An article shares as an article: `og:type` is `article`, with `article:published_time` (the published date, else the created date) and `article:modified_time` (the updated date). The share picture, for Open Graph and for X: the SEO tab's picture (Facebook image, or Twitter image for X, then the SEO meta image), else the article's cover (`shareImageOf`, from the same `coverOf` the banner uses, using the media library's `sizes.og` when the upload has one), else the topic's stock cover. Picture URLs are absolute. `getMeta` does the work: the article page passes it `article` and `fallbackImage`; no other page passes either, so their metadata is unchanged.
 
+**A missing article** (`blog/not-found.tsx`, 2026-12-06). The article address answers 404 with its own head, in the form the site-wide `not-found.tsx` uses: the absolute title "Article not found — WizGrowth", a short description (**draft**, not yet approved by the marketer), and `robots: { index: false, follow: false }`. A page's `robots` replaces the layout's whole object, so the layout's `index, follow` and its `googlebot` copy are gone; Next's own `noindex` for a 404 is still emitted beside it, and the two agree (`noindex` and `noindex, nofollow`). Open Graph and the Twitter card follow the title and description. The visible page is unchanged. The `!post` branch of `generateMetadata` in `[slug]/page.tsx` is only a fallback: once `notFound()` runs, the boundary's metadata is what is served. `getPost` reads one article with `limit: 1`, `depth: 2` and `pagination: false`, so Payload does not run the page-count query beside it (a miss costs one statement instead of two, a hit one fewer). `dynamicParams` stays at its default and `generateStaticParams` still returns `[]`: an article published after a build is rendered on its first visit, never hidden by a build-time list.
+
+**Links in the body** (`blog/[slug]/components/richtext/link-href.ts` and `link-convertor.tsx`, 2026-12-06). **Internal article links are slash-normalised at render.** The site has `trailingSlash: true`, so a link typed without its closing slash costs a 308; `normaliseLinkHref(href)` adds the slash when the article is rendered, whatever the editor typed, and stored content is never changed. `link-convertor.tsx` wraps Payload's own `link` and `autolink` converters (both node types an editor can produce), runs the default, and swaps only `href` on the `<a>` it returns, so `target="_blank"` and `rel="noopener noreferrer"` (a link with "open in new tab") are whatever the default gives. The rules, in order:
+
+1. Not http(s) and not a root-relative path: left as typed (`#jump`, `mailto:`, `tel:`, a protocol-relative `//host/path`, a bare `blog/post`).
+2. An address on another host: left as typed.
+3. The canonical host (from `CANONICAL_ORIGIN`, `wg/constants.ts`) and the same host without `www.` are internal, `http://` too; the scheme and host stay as typed.
+4. A path under `/api/` (or `/api`) and a path whose last segment has a file extension (`.pdf`, `.png`): left as typed. A dot in an earlier segment (`/blog/v1.2/post`) does not count.
+5. Otherwise the path gains a trailing slash if it lacks one; `?query` and `#hash` stay as typed (`/blog/x#pricing` becomes `/blog/x/#pricing`). A bare origin (`https://www.wizgrowth.com`) becomes `https://www.wizgrowth.com/`.
+
+The inline call-to-action block's second button follows the same rule (a follow-up to #140, 2026-12-06): `block-convertor.tsx` passes its editor-typed `secondaryHref` through `normaliseLinkHref`, keeping the `/contact/` fallback for an empty field; nothing else in the block changed.
+
+Not covered: a document link (`linkType: 'internal'`) renders as `#` with a console error, before and after, because the default converter has no `internalDocToHref` here. To check a link, put a temporary article with one link of each kind in the local database and compare the whole `<a …>` tags on a production build before and after (see the 2026-12-06 changelog entry).
+
 ## What is the same, and what is different from the old pages
 
 | | |
@@ -68,6 +82,7 @@ Heading ids come from one rule (`headingSlug` in `blog/[slug]/components/richtex
 | Changed (2026-11-27) | The Claude look (above); the FAQ is the shadcn accordion instead of native `<details>` (the answers are still all in the HTML); the contents rail's reading line accounts for the sticky site header. |
 | Changed (2026-12-05) | An article's share metadata: Open Graph type `article` with its two dates, and its own cover (else the topic's stock cover) as the share picture when the SEO tab has none. The index's metadata is unchanged. |
 | Changed (2026-12-05) | Which two articles "Keep the ideas going" shows when the editor hand-picked none: the newest others in the article's topic, topped up with the newest overall (was: the two newest on the blog). The band's markup, styles and wording are the same. |
+| Changed (2026-12-06) | A link in an article's body (and the inline call-to-action's second button) that points at the site's own pages carries its closing slash in the rendered HTML (the address only; attributes, text and everything else are the same). Links to other sites, `#` jumps, `mailto:`/`tel:` and file links render as typed. |
 | Changed | **Every enquiry button opens the site-wide enquiry dialog** (`EnquiryLink`, goal ticked only when nothing is ticked yet) instead of the old home dialog bound by `journal/app.js`. Without JavaScript the link still goes to `/#contact`. |
 | Kept, in the shared dialog | The four enquiry events and the brief prefill of the old script, now for every page. Index buttons pass `source="journal"`; article buttons pass the article's slug and a brief "I would like to discuss: <article title>" (used only when the visitor has written nothing). See "Enquiry analytics" in [components.md](../components.md). `article_view` and `article_read_progress` are kept too. |
 | Dropped | Smooth scrolling to anchors (the old stylesheet put it on `html`) and the old page's separate header and footer (the site-wide ones). |

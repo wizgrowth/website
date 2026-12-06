@@ -10,7 +10,7 @@ export const CONSULT_PAGE = {
   name: 'Marketing Consultation',
   title: 'Marketing Consultation in Kochi & India | WizGrowth',
   description:
-    'Marketing consultation for businesses that want a clear view of what is working, what is wasting budget, and what to do next. Audit, numbers and a written 90-day plan.',
+    'Marketing consultation for a clear view of what is working, what is wasting budget and what to do next. Audit, numbers and a written 90-day plan.',
   schema: {
     '@context': 'https://schema.org',
     '@graph': [

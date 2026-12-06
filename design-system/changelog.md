@@ -4,6 +4,79 @@ Newest first. One entry per change: **what**, **why**, **follow next time**. Add
 
 ---
 
+## 2026-12-06 (three page descriptions shortened to the marketer's approved texts)
+
+Ticket #141 of spec #138 (the technical SEO test of the live site, 6 December 2026). Only the `description`, `og:description` and `twitter:description` of three pages change. Titles, canonicals, every other tag, the JSON-LD and every word on the pages are the same.
+
+**Why.** The descriptions of the Services hub, Marketing Consultation and About were 169, 167 and 166 characters, so search results cut them off. The marketer approved a shorter text for each, character for character, all under 160. They are her words, not drafts.
+
+**What**
+
+| Page | Constant | Before | After |
+|---|---|---|---|
+| `/services/` | `HUB_META.description`, `services/constants/hub.ts` | 169 | 154 |
+| `/services/marketing-consultation/` | `CONSULT_PAGE.description`, `services/marketing-consultation/constants/consult.ts` | 167 | 145 |
+| `/about/` | `ABOUT_META.description`, `about/constants/about.ts` | 166 | 158 |
+
+- **The texts.** Hub: "WizGrowth services: SEO, AI Search Visibility, demand generation, content marketing, social media and web development, connected around measurable growth." Consultation: "Marketing consultation for a clear view of what is working, what is wasting budget and what to do next. Audit, numbers and a written 90-day plan." About: "WizGrowth is a growth marketing agency and academy in Kochi, Kerala, founded by Vismaya Babu. Client work shapes the course; trained talent powers the agency."
+- **Each constant reaches one place: the `fallback` of `getMeta`** (the hub in `services/page.tsx`, the consultation through `getServiceMetadata` in `services/lib/service-seo.ts`, About in `about/page.tsx`). None of the old or new sentences is in visible copy, in a JSON-LD block (the consultation's `Service` node has its own, different description and is untouched), in `/llms.txt` (its page lines are the registry's `note`s) or in the registry. That is why the change is safe as approved: she approved them as search descriptions only.
+- **Not touched**: the three CMS-driven descriptions (AI Search Visibility, Content Marketing, Demand Generation), their code fallbacks, `src/migrations/`, the CMS.
+- **Checked**, production build (`next start` on its own port) before and after, same local database, no CMS value overriding the three code strings locally: the three tags on each of the three pages equal the approved text exactly (154, 145 and 158 characters); the whole `<head>` of each page differs by those three lines only (same number of tags); the heads of the other 14 registry pages and of one article are identical, so their descriptions are too; the three pages' JSON-LD and `/llms.txt` are identical.
+
+**Follow next time**
+
+- **A CMS SEO description wins over the code string.** The hub reads the `services` global, so a description filled in its SEO tab overrides this one; the consultation and About have no CMS record. The live test measured 166 to 169 characters, the lengths of the old code strings, which says live is serving them; the live admin was not looked at (agents never read it).
+- **The three CMS-driven descriptions are still long** (the seeded local values are 167, 173 and 167 characters). They are the marketer's to paste in the admin, and the seed migration is not edited.
+
+---
+
+## 2026-12-06 (blog: internal links in an article's body get their closing slash at render)
+
+Ticket #140 of spec #138 (the technical SEO test of the live site, 6 December 2026). Nothing a visitor sees changes; only the address inside some `<a href>` in an article's body. Stored CMS content and the CMS schema are not touched.
+
+**Why.** The site uses `trailingSlash: true`, so an internal link typed without its closing slash (for example `/blog/how-to-choose-digital-marketing-course`) answers 308 before the real page. The test found 22 such links in 13 live articles, and the marketer would otherwise have to edit each by hand and remember the rule for every new article.
+
+**What**
+
+- **`blog/[slug]/components/richtext/link-href.ts`**: one pure function, `normaliseLinkHref(href)`. Rules, in order: (1) anything that is not http(s) or a root-relative path is left as typed (`#jump`, `mailto:`, `tel:`, and also a protocol-relative `//host/path` and a bare `blog/post`); (2) an address on another host is left as typed; (3) the canonical host and the same host without `www.` count as internal, taken from `CANONICAL_ORIGIN` in `wg/constants.ts` (nothing typed in the function); (4) a path under `/api/` (or `/api`) and a path whose last segment has a file extension are left as typed; (5) otherwise the path gains a trailing slash if it lacks one, with `?query` and `#hash` kept as typed.
+- **`link-convertor.tsx`** wraps Payload's own `link` and `autolink` converters: it runs the default, then swaps only `href` on the `<a>` it returns (`cloneElement`), so the new-tab `target` and `rel` are whatever Payload produces, by construction. `richtext-convertor.tsx` merges it after `defaultConverters`. Payload's `LinkJSXConverter` / `internalDocToHref` hook was not the seam: it only runs for `linkType: 'internal'` (document links), never for the typed addresses that carry the problem.
+- **Decisions the rules left open**: `http://` on the site's host counts as internal (scheme as typed); the scheme and host stay as typed, so an apex `https://wizgrowth.com/…` keeps its host and only gains the slash; a bare origin (`https://www.wizgrowth.com`) gains `/`; a protocol-relative address and a bare relative path are left (rule 1).
+- **Checked directly**: 43 cases against the function (slash-less and slashed paths, www and apex full origins, hash, query, both, `/`, external and look-alike hosts, `#jump`, `mailto:`, `tel:`, `/api/media/file/x.png?prefix=media`, `.pdf` with and without query and hash, a dot in a middle segment, `http://`, upper-case host, protocol-relative, bare relative, empty string, `ftp:`, `javascript:`), and running the output through again changes nothing.
+- **Checked in rendered HTML**, production build (`next start`) before and after the change, same local database, two temporary articles (removed again; the table is back to its five sample articles). The all-cases article has 30 links: 14 changed, each only in the address (a slash added, `?query` and `#hash` kept), 16 unchanged. The three links with new-tab on (an internal one, an external one, a full-origin internal one) keep `rel="noopener noreferrer" target="_blank"` exactly. An article with only links the rule leaves alone, and all five sample articles, are identical before and after apart from the build id (and one `?_rsc=` token, below). `yarn verify` passes.
+- **Follow-up, its own commit: the inline call-to-action block's second button.** `block-convertor.tsx` renders the editor-typed `secondaryHref` through `normaliseLinkHref` too, keeping the `/contact/` fallback for an empty field; nothing else in the block changed. Checked on a production build before and after, with one temporary local article holding ten blocks (removed again; every table is back at its starting rows): three addresses gained their slash (`/blog/how-to-choose-digital-marketing-course`, `/services/seo?utm=x#faq` becoming `/services/seo/?utm=x#faq`, and `https://www.wizgrowth.com/about`); an already-slashed one, an external one, a `/api/media/` file, a `mailto:` and a `#` jump stayed as typed; an empty field and an omitted one still render `/contact/`. The rest of the article's HTML is identical.
+
+**Follow next time**
+
+- **An address the CMS stores is not changed, only what is rendered.** The editor itself percent-encodes anything that is not a valid URL (a bare `blog/post` is stored as `blog%2Fpost`), and the rule leaves that alone too.
+- **A link typed with the apex host (`https://wizgrowth.com/…`) keeps its host.** The rule adds the slash and nothing more. No host redirect is set in the code (`next.config.mjs`, `vercel.json`); whether the apex domain redirects to `www` is a setting on the hosting account that was not checked here. If it does, that link still costs one hop; rewriting the host to the canonical one would be a separate decision.
+- **A link to an article that does not exist still redirects to the blog index** until the marketer removes it.
+- **A document link (`linkType: 'internal'`, the editor's "Internal Link") renders as `#` and logs `found internal link, but internalDocToHref is not provided`**, before and after this change: the default converter has no way to turn a document into an address here. Supplying `internalDocToHref` would fix it; it is a separate requirement.
+- **The inline call-to-action block's second button (`secondaryHref`) is an editor-typed address rendered by `block-convertor.tsx`, not a rich-text link.** The first commit left it out; the follow-up under "What" now runs it through `normaliseLinkHref`.
+- **To check this again**, put a temporary article in the local database with a link of each kind, build, `next start` on your own port, and compare the whole `<a …>` tags before and after; the page payload carries the same links as JSON and a `?_rsc=` token can appear in it when a prefetch rendered the cached copy (see the entry below), so mask the build id and that token before comparing.
+
+---
+
+## 2026-12-06 (blog: a missing article answers with one robots signal, its own title and a lighter lookup)
+
+Ticket #139 of spec #138 (the technical SEO test of the live site, 6 December 2026). Nothing a visitor sees on the not-found page changes; only its head and the work behind it.
+
+**What**
+
+- **`blog/not-found.tsx` exports `metadata`**, in the form the site-wide `not-found.tsx` uses: the absolute title "Article not found — WizGrowth", a short description (**draft**: "The article you asked for is not here. Browse the WizGrowth blog to find what is live."), and `robots: { index: false, follow: false }`. Before, a made-up article address carried the generic home title and the layout's robots, so the head held `noindex` (Next adds it to every 404) beside `index, follow` and a `googlebot: index, follow, ...` tag. The page's `robots` replaces the layout's whole object, so both of those are gone; what is left is Next's `noindex` and `noindex, nofollow`. Open Graph and Twitter titles and descriptions follow the new title and description.
+- **`getPost`** (`src/app/components/wg/blog-data.ts`) passes `pagination: false` (limit stays 1, depth stays 2). Payload otherwise sends a `select count(*)` beside the row query to fill `totalDocs`, which nothing reads. Counted at the database, one lookup of a made-up slug went from 2 statements (1 count) to 1; a real article from 5 to 4, the same four row queries.
+- **Left alone on purpose**: `dynamicParams` (so an article published after a build is still found without a redeploy), `generateStaticParams` (still `[]`), `revalidate`, and the `!post` branch of `generateMetadata` (a fallback; the boundary's metadata is what is served). A cached slug list in front of the reader is not part of this change.
+- Checked on a production build (`next start`), before and after, and on the dev server. The 404's head: status 404, the title, and every robots tag (two, both saying not to index; the `index, follow` and `googlebot` tags are gone). The 404's page payload and the whole HTML of two real articles, the blog index and the site-wide 404 are identical before and after apart from the build id. A real article's title, description, canonical, share tags and JSON-LD are untouched. An article added to the local database after the build was served (status 200, its own canonical and heading), then removed. `yarn verify` passes.
+- **Speed, measured locally: no difference you can see, only one query fewer.** A fresh made-up address, first-byte time on a production build against the local database, 40 requests each: median 14.6 ms before and 14.0 ms after (mean 15.3 ms both). The first miss after a server start: 0.24 to 0.26 s before and 0.27 to 0.29 s after (three starts each). The change is the statement count: one lookup of a missing article sends 2 statements before (a `count(*)` and the row query) and 1 after; a real article sends 5 before and 4 after, the same four row queries. The 2.2 s seen on the live site is therefore mostly something else (the first start of a serverless function, and the distance to the database, which a local run does not have); this change removes one round trip of it.
+
+**Follow next time**
+
+- **A page's `robots` replaces the layout's, key for key**: set `robots: { index: false, follow: false }` on a boundary and the layout's `index, follow` and `googlebot` tags disappear with it. Do not spread `SITE_METADATA.robots` into it. Next's own `noindex` on a 404 always appears too; that one is expected, and it agrees.
+- **A reader that returns one document passes `pagination: false`.** `limit: 1` alone still pays for the count query. A reader that lists with a page count (none does today) is the only place that wants it.
+- **Judge a speed change by statements, not local milliseconds.** The local database is a socket away, so a removed statement is invisible there; count the statements (wrap `pool.query` of `payload.db` in a throwaway script) and compare the live site's first-response time after the deploy.
+- **A cached article page can carry a `?_rsc=` token** in its page payload (`"c":[...,"?_rsc=…"]`) when the first render of that article was triggered by a link prefetch (the design audit's browser does this) instead of a plain visit. It is harmless, unrelated to any code here (reproduced on the code before this change), and the only reason two captures of the same article can differ by 22 bytes.
+
+---
+
 ## 2026-12-05 (llms.txt: a one-line summary on every article line)
 
 Ticket #136 of spec #134 (the robots and AI-guide work the marketer asked for). Nothing a visitor sees on any page changes; only the `## Articles` lines of `/llms.txt`.

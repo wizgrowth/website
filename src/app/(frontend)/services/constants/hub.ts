@@ -8,7 +8,7 @@ export const HUB_PATH = '/services/';
 export const HUB_META = {
   title: 'Growth Marketing Services | WizGrowth Kochi',
   description:
-    'Explore WizGrowth services across SEO, AI Search Visibility, demand generation, content marketing, social media and web development — connected around measurable growth.',
+    'WizGrowth services: SEO, AI Search Visibility, demand generation, content marketing, social media and web development, connected around measurable growth.',
 } as const;
 
 // The design's JSON-LD, emitted beside the CMS schema and the breadcrumb list.

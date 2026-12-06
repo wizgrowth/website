@@ -4,6 +4,32 @@ Newest first. One entry per change: **what**, **why**, **follow next time**. Add
 
 ---
 
+## 2026-12-06 (three page descriptions shortened to the marketer's approved texts)
+
+Ticket #141 of spec #138 (the technical SEO test of the live site, 6 December 2026). Only the `description`, `og:description` and `twitter:description` of three pages change. Titles, canonicals, every other tag, the JSON-LD and every word on the pages are the same.
+
+**Why.** The descriptions of the Services hub, Marketing Consultation and About were 169, 167 and 166 characters, so search results cut them off. The marketer approved a shorter text for each, character for character, all under 160. They are her words, not drafts.
+
+**What**
+
+| Page | Constant | Before | After |
+|---|---|---|---|
+| `/services/` | `HUB_META.description`, `services/constants/hub.ts` | 169 | 154 |
+| `/services/marketing-consultation/` | `CONSULT_PAGE.description`, `services/marketing-consultation/constants/consult.ts` | 167 | 145 |
+| `/about/` | `ABOUT_META.description`, `about/constants/about.ts` | 166 | 158 |
+
+- **The texts.** Hub: "WizGrowth services: SEO, AI Search Visibility, demand generation, content marketing, social media and web development, connected around measurable growth." Consultation: "Marketing consultation for a clear view of what is working, what is wasting budget and what to do next. Audit, numbers and a written 90-day plan." About: "WizGrowth is a growth marketing agency and academy in Kochi, Kerala, founded by Vismaya Babu. Client work shapes the course; trained talent powers the agency."
+- **Each constant reaches one place: the `fallback` of `getMeta`** (the hub in `services/page.tsx`, the consultation through `getServiceMetadata` in `services/lib/service-seo.ts`, About in `about/page.tsx`). None of the old or new sentences is in visible copy, in a JSON-LD block (the consultation's `Service` node has its own, different description and is untouched), in `/llms.txt` (its page lines are the registry's `note`s) or in the registry. That is why the change is safe as approved: she approved them as search descriptions only.
+- **Not touched**: the three CMS-driven descriptions (AI Search Visibility, Content Marketing, Demand Generation), their code fallbacks, `src/migrations/`, the CMS.
+- **Checked**, production build (`next start` on its own port) before and after, same local database, no CMS value overriding the three code strings locally: the three tags on each of the three pages equal the approved text exactly (154, 145 and 158 characters); the whole `<head>` of each page differs by those three lines only (same number of tags); the heads of the other 14 registry pages and of one article are identical, so their descriptions are too; the three pages' JSON-LD and `/llms.txt` are identical.
+
+**Follow next time**
+
+- **A CMS SEO description wins over the code string.** The hub reads the `services` global, so a description filled in its SEO tab overrides this one; the consultation and About have no CMS record. The live test measured 166 to 169 characters, the lengths of the old code strings, which says live is serving them; the live admin was not looked at (agents never read it).
+- **The three CMS-driven descriptions are still long** (the seeded local values are 167, 173 and 167 characters). They are the marketer's to paste in the admin, and the seed migration is not edited.
+
+---
+
 ## 2026-12-06 (blog: internal links in an article's body get their closing slash at render)
 
 Ticket #140 of spec #138 (the technical SEO test of the live site, 6 December 2026). Nothing a visitor sees changes; only the address inside some `<a href>` in an article's body. Stored CMS content and the CMS schema are not touched.

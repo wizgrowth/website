@@ -41,6 +41,7 @@ No client components: all server markup, no scripts of its own. Shared pieces it
 | Added | `id="contact"` on the closing: the header's "Let's talk" falls back to `#contact`, which used to go nowhere on this page. |
 | Header, footer | The new site-wide ones. The header's "About" link (`NAV_LINKS` in `src/app/components/header/constants.ts`, shared by the desktop and phone menus) points to `/about/`; it used to go to `/#about`, the home page's statement section, which left the page unlinked from the chrome. The footer has no About link. |
 | `theme-color` | `#10120f` (the site-wide viewport colour) instead of the old `#F2EAD8`. The only head tag that differs. |
+| Changed (2026-12-06, #141) | The meta description (`ABOUT_META.description`, which also feeds `og:description` and `twitter:description`) is the marketer's approved shorter text, 158 characters instead of 166 (search results cut the old one off): "WizGrowth is a growth marketing agency and academy in Kochi, Kerala, founded by Vismaya Babu. Client work shapes the course; trained talent powers the agency." It is used nowhere else on the page. |
 
 ## Decisions worth following on other pages
 

@@ -148,11 +148,15 @@ export const getRecentPosts = cache(
 export const getPost = cache(async (slug: string): Promise<BlogInner | undefined> => {
   try {
     const payload = await getPayload({ config });
+    // One article by slug. pagination: false keeps the limit of one but skips the page-count query
+    // Payload otherwise runs beside it: nothing here reads totalDocs, and a made-up address (every
+    // 404) paid for that second round trip to the database.
     const result = await payload.find({
       collection: 'blogInner',
       where: { slug: { equals: slug } },
       limit: 1,
       depth: 2,
+      pagination: false,
     });
     return result.docs[0];
   } catch (err) {

@@ -16,7 +16,7 @@ Run `python3 design-system/tools/blog-fixtures/blog-fixtures.py apply` to put 27
 (frontend)/blog/
   layout.tsx                      a passthrough: the blog takes the root layout's type baseline and focus ring
   page.tsx                        the index: <PageBreadcrumb/>, <Intro/>, <JournalHub> (with Spotlight and Picks inside), <BottomCta/>
-  not-found.tsx                   an article that does not exist (centred, serif)
+  not-found.tsx                   an article that does not exist (centred, serif); also exports its own `metadata` (see "A missing article")
   constants/blog.ts  offers.ts    BLOG_META, BLOG_CRUMBS, BLOG_SCHEMA, PAGE_SIZE;  the call to action for each topic (`offerFor`)
   lib/pager.ts  article.ts        pageList; authorOf, formatDate, crumbsFor, shareImageOf, articleSchema
   components/                     SHARED BY THE INDEX AND THE ARTICLE
@@ -59,6 +59,8 @@ Cards (`ArticleCard`) have two sizes: `grid` (the index's, a 160px cover, two-li
 Heading ids come from one rule (`headingSlug` in `blog/[slug]/components/richtext/headings.ts`) used by both the body and the rail, so anchors cannot drift.
 
 **Share preview** (`generateMetadata` in `[slug]/page.tsx`, 2026-12-05). An article shares as an article: `og:type` is `article`, with `article:published_time` (the published date, else the created date) and `article:modified_time` (the updated date). The share picture, for Open Graph and for X: the SEO tab's picture (Facebook image, or Twitter image for X, then the SEO meta image), else the article's cover (`shareImageOf`, from the same `coverOf` the banner uses, using the media library's `sizes.og` when the upload has one), else the topic's stock cover. Picture URLs are absolute. `getMeta` does the work: the article page passes it `article` and `fallbackImage`; no other page passes either, so their metadata is unchanged.
+
+**A missing article** (`blog/not-found.tsx`, 2026-12-06). The article address answers 404 with its own head, in the form the site-wide `not-found.tsx` uses: the absolute title "Article not found — WizGrowth", a short description (**draft**, not yet approved by the marketer), and `robots: { index: false, follow: false }`. A page's `robots` replaces the layout's whole object, so the layout's `index, follow` and its `googlebot` copy are gone; Next's own `noindex` for a 404 is still emitted beside it, and the two agree (`noindex` and `noindex, nofollow`). Open Graph and the Twitter card follow the title and description. The visible page is unchanged. The `!post` branch of `generateMetadata` in `[slug]/page.tsx` is only a fallback: once `notFound()` runs, the boundary's metadata is what is served. `getPost` reads one article with `limit: 1`, `depth: 2` and `pagination: false`, so Payload does not run the page-count query beside it (a miss costs one statement instead of two, a hit one fewer). `dynamicParams` stays at its default and `generateStaticParams` still returns `[]`: an article published after a build is rendered on its first visit, never hidden by a build-time list.
 
 ## What is the same, and what is different from the old pages
 

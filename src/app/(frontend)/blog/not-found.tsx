@@ -2,6 +2,16 @@ import Link from 'next/link';
 import { ArrowTopRightIcon } from '@/app/components/icons/radix-icons';
 import { buttonVariants } from '@/app/components/ui/button';
 
+// Same form as the site-wide not-found.tsx: its own title and one robots signal. The page's robots
+// replaces the layout's whole object, so the layout's "index, follow" (and its googlebot copy) is
+// gone; Next's own `noindex` for a 404 is still emitted beside this, and the two agree.
+export const metadata = {
+  title: { absolute: 'Article not found — WizGrowth' },
+  description:
+    'The article you asked for is not here. Browse the WizGrowth blog to find what is live.',
+  robots: { index: false, follow: false },
+};
+
 /** An article that does not exist: a short, centred page with the way back to the index. */
 export default function NotFound() {
   return (

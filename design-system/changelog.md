@@ -4,6 +4,27 @@ Newest first. One entry per change: **what**, **why**, **follow next time**. Add
 
 ---
 
+## 2026-12-06 (blog: a missing article answers with one robots signal, its own title and a lighter lookup)
+
+Ticket #139 of spec #138 (the technical SEO test of the live site, 6 December 2026). Nothing a visitor sees on the not-found page changes; only its head and the work behind it.
+
+**What**
+
+- **`blog/not-found.tsx` exports `metadata`**, in the form the site-wide `not-found.tsx` uses: the absolute title "Article not found — WizGrowth", a short description (**draft**: "The article you asked for is not here. Browse the WizGrowth blog to find what is live."), and `robots: { index: false, follow: false }`. Before, a made-up article address carried the generic home title and the layout's robots, so the head held `noindex` (Next adds it to every 404) beside `index, follow` and a `googlebot: index, follow, ...` tag. The page's `robots` replaces the layout's whole object, so both of those are gone; what is left is Next's `noindex` and `noindex, nofollow`. Open Graph and Twitter titles and descriptions follow the new title and description.
+- **`getPost`** (`src/app/components/wg/blog-data.ts`) passes `pagination: false` (limit stays 1, depth stays 2). Payload otherwise sends a `select count(*)` beside the row query to fill `totalDocs`, which nothing reads. Counted at the database, one lookup of a made-up slug went from 2 statements (1 count) to 1; a real article from 5 to 4, the same four row queries.
+- **Left alone on purpose**: `dynamicParams` (so an article published after a build is still found without a redeploy), `generateStaticParams` (still `[]`), `revalidate`, and the `!post` branch of `generateMetadata` (a fallback; the boundary's metadata is what is served). A cached slug list in front of the reader is not part of this change.
+- Checked on a production build (`next start`), before and after, and on the dev server. The 404's head: status 404, the title, and every robots tag (two, both saying not to index; the `index, follow` and `googlebot` tags are gone). The 404's page payload and the whole HTML of two real articles, the blog index and the site-wide 404 are identical before and after apart from the build id. A real article's title, description, canonical, share tags and JSON-LD are untouched. An article added to the local database after the build was served (status 200, its own canonical and heading), then removed. `yarn verify` passes.
+- **Speed, measured locally: no difference you can see, only one query fewer.** A fresh made-up address, first-byte time on a production build against the local database, 40 requests each: median 14.6 ms before and 14.0 ms after (mean 15.3 ms both). The first miss after a server start: 0.24 to 0.26 s before and 0.27 to 0.29 s after (three starts each). The change is the statement count: one lookup of a missing article sends 2 statements before (a `count(*)` and the row query) and 1 after; a real article sends 5 before and 4 after, the same four row queries. The 2.2 s seen on the live site is therefore mostly something else (the first start of a serverless function, and the distance to the database, which a local run does not have); this change removes one round trip of it.
+
+**Follow next time**
+
+- **A page's `robots` replaces the layout's, key for key**: set `robots: { index: false, follow: false }` on a boundary and the layout's `index, follow` and `googlebot` tags disappear with it. Do not spread `SITE_METADATA.robots` into it. Next's own `noindex` on a 404 always appears too; that one is expected, and it agrees.
+- **A reader that returns one document passes `pagination: false`.** `limit: 1` alone still pays for the count query. A reader that lists with a page count (none does today) is the only place that wants it.
+- **Judge a speed change by statements, not local milliseconds.** The local database is a socket away, so a removed statement is invisible there; count the statements (wrap `pool.query` of `payload.db` in a throwaway script) and compare the live site's first-response time after the deploy.
+- **A cached article page can carry a `?_rsc=` token** in its page payload (`"c":[...,"?_rsc=…"]`) when the first render of that article was triggered by a link prefetch (the design audit's browser does this) instead of a plain visit. It is harmless, unrelated to any code here (reproduced on the code before this change), and the only reason two captures of the same article can differ by 22 bytes.
+
+---
+
 ## 2026-12-05 (llms.txt: a one-line summary on every article line)
 
 Ticket #136 of spec #134 (the robots and AI-guide work the marketer asked for). Nothing a visitor sees on any page changes; only the `## Articles` lines of `/llms.txt`.
